@@ -1,5 +1,15 @@
 const places = [
-  {id:"zeppelin-museum",name:"Zeppelin Museum Friedrichshafen",city:"Friedrichshafen",category:"museum",categoryLabel:"Museum",icon:"🏛",quality:"Noch nicht bewertet",description:"Musterprofil für den Pilotstart. Zugänglichkeitsangaben werden noch erhoben und geprüft.",items:[["Stufenloser Zugang","Noch offen"],["Aufzug / Ebenen","Noch offen"],["Barrierefreies WC","Noch offen"],["Parken","Noch offen"],["Informationen für blinde und sehbehinderte Menschen","Noch offen"],["Informationen für gehörlose Menschen","Noch offen"]]}
+  {id:"zeppelin-museum",name:"Zeppelin Museum Friedrichshafen",city:"Friedrichshafen",category:"museum",categoryLabel:"Museum",icon:"🏛",quality:"Teilweise belegt",description:"Diese Angaben stammen aus den offiziellen Informationen des Zeppelin Museums. ACCESS PULSE hat sie nicht durch einen eigenen Vor-Ort-Test bestätigt. Einzelne Bedingungen können sich ändern; kläre wichtige Anforderungen vor deinem Besuch direkt mit dem Museum.",items:[
+    ["Stufenloser Zugang und Türen","Laut Museum ist der Eingang ebenerdig und mit elektrischen Türen und Türöffnern ausgestattet. Das Gebäude sowie die Ausstellungs- und Veranstaltungsräume sind laut Museum mit dem Rollstuhl erreichbar."],
+    ["Aufzug und Etagen","Die Ausstellungsräume im 1. und 2. Obergeschoss sind laut Museum über einen Aufzug erreichbar."],
+    ["Barrierefreie Toilette","Laut Museum befindet sich im Erdgeschoss hinter der Garderobe eine rollstuhlgeeignete Toilette. Sie ist mit einem Euroschlüssel zugänglich; ein Schlüssel ist an der Kasse oder im Museumsshop erhältlich."],
+    ["Parkplätze","Das Museum nennt drei ausgeschilderte Behindertenparkplätze an der Ostseite des Gebäudes."],
+    ["Anreise mit Bahn und Bus","Laut Museum liegt der Bahnhof Friedrichshafen-Hafen etwa 100 Meter vom Museumseingang entfernt und ist über einen Aufzug erreichbar. Von der Bushaltestelle Friedrichshafen-Hafenbahnhof sind es etwa 200 Meter."],
+    ["Angebote für blinde und sehbehinderte Menschen","Das Museum nennt taktile Objekte, Führungen zum Anfassen sowie digitale Angebote mit ausführlichen Objektbeschreibungen und erweiterter Wegführung. Außerdem gibt es den Podcast „Sag mir, was du siehst“."],
+    ["Angebote für gehörlose Menschen","Das Museum bietet Führungen in Deutscher Gebärdensprache an. Im ZeppGuide gibt es außerdem eine DGS-Tour; auf der Website stehen DGS-Videos zu zentralen Inhalten und zur Besuchsplanung bereit."],
+    ["Weitere Hilfsmittel","Laut Museum können zwei manuelle Rollstühle, ein Rollator, Gehstöcke und tragbare Klapphocker gegen Pfand ausgeliehen werden. Assistenzhunde sind willkommen."],
+    ["Restaurant","Das Restaurant ist laut Museum während der Museumsöffnungszeiten über einen Aufzug erreichbar. Ein separater Restaurantzugang mit Treppe ist nicht barrierefrei."]
+  ]}
 ];
 const $ = s => document.querySelector(s);
 const list = $("#places-list"), search = $("#search-input"), empty = $("#empty-state");
@@ -15,8 +25,10 @@ function renderPlaces(){
 function showProfile(id){
   const p=places.find(x=>x.id===id); if(!p)return;
   $("#profile-name").textContent=p.name; $("#profile-location").textContent=`${p.city} · ${p.categoryLabel}`;
+  $(".status-pill").textContent="Angaben teilweise belegt";
   $("#quality-label").textContent=p.quality; $("#quality-description").textContent=p.description;
-  $("#accessibility-items").innerHTML=p.items.map(([a,b])=>`<div class="access-item"><span>${a}</span><span>${b}</span></div>`).join("");
+  $("#accessibility-items").innerHTML=p.items.map(([a,b])=>`<div class="access-item"><div class="access-item-copy"><strong>${a}</strong><small>${b}</small><span class="access-status">Angabe des Museums · nicht vor Ort geprüft</span></div></div>`).join("");
+  $(".source-note").innerHTML=`<strong>Quelle und Einordnung:</strong> Angaben laut offizieller Website des Zeppelin Museums. Keine unabhängige Vor-Ort-Prüfung durch ACCESS PULSE. Quellenprüfung: 25.12.2026. <a href="https://www.zeppelin-museum.de/barrierefreiheit" target="_blank" rel="noopener noreferrer">Offizielle Informationen zur Barrierefreiheit</a>.`;
   $("#orte").hidden=true; $("#start").hidden=true; $("#vertrauen").hidden=true; $(".report-section").hidden=true;
   $("#profil").hidden=false; $("#report-form-section").hidden=true;
   window.scrollTo({top:0,behavior:"smooth"});
