@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#123c3a">
+  <meta name="description" content="ACCESS PULSE – Informationen zur Zugänglichkeit von Orten in der Bodenseeregion.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <title>ACCESS PULSE – Orte zugänglich machen</title>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#start" aria-label="ACCESS PULSE Startseite">
+      <span class="brand-mark" aria-hidden="true">A</span>
+      <span>ACCESS <b>PULSE</b></span>
+    </a>
+    <span class="region-tag">BODENSEEREGION</span>
+  </header>
+
+  <main id="app">
+    <section class="hero" id="start">
+      <div class="eyebrow"><span class="pulse-dot"></span> ZUGÄNGLICHKEIT SICHTBAR MACHEN</div>
+      <h1>Finde Orte,<br><em>die zu dir passen.</em></h1>
+      <p class="hero-copy">Entdecke Informationen zur Zugänglichkeit von Orten rund um den Bodensee. Transparent, nachvollziehbar und gemeinsam verbessert.</p>
+      <a class="primary-button" href="#orte">Orte entdecken <span aria-hidden="true">→</span></a>
+      <div class="hero-note"><span aria-hidden="true">◎</span> Pilotregion Bodenseeregion</div>
+    </section>
+
+    <section class="search-section" id="orte">
+      <div class="section-heading">
+        <div><p class="eyebrow dark">ENTDECKEN</p><h2>Orte finden</h2></div>
+        <span class="result-count" id="result-count">1 Ort</span>
+      </div>
+      <label class="searchbox">
+        <span aria-hidden="true">⌕</span>
+        <input id="search-input" type="search" placeholder="Ort, Stadt oder Einrichtung suchen" autocomplete="off">
+        <button id="clear-search" class="clear-search" type="button" aria-label="Suche löschen" hidden>×</button>
+      </label>
+      <div class="filter-row" aria-label="Suchfilter">
+        <button class="filter-chip active" data-filter="alle" type="button">Alle Orte</button>
+        <button class="filter-chip" data-filter="museum" type="button">Museen</button>
+        <button class="filter-chip" data-filter="freizeit" type="button">Freizeit</button>
+        <button class="filter-chip" data-filter="service" type="button">Services</button>
+      </div>
+      <div id="places-list" class="places-list" aria-live="polite"></div>
+      <p class="empty-state" id="empty-state" hidden>Keine passenden Orte gefunden. Prüfe deine Eingabe oder entferne den Filter.</p>
+    </section>
+
+    <section class="trust-section" id="vertrauen">
+      <div class="trust-icon" aria-hidden="true">✓</div>
+      <div>
+        <p class="eyebrow dark">UNSER ANSPRUCH</p>
+        <h2>Informationen mit Einordnung.</h2>
+        <p>ACCESS PULSE macht sichtbar, woher Angaben stammen, wann sie geprüft wurden und wie verlässlich sie sind.</p>
+        <a href="#profil" class="text-link" id="trust-profile-link">So funktioniert die Kennzeichnung <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <section class="report-section" id="melden">
+      <p class="eyebrow">GEMEINSAM VERBESSERN</p>
+      <h2>Etwas stimmt nicht?</h2>
+      <p>Hinweise helfen dabei, Ortsinformationen aktuell und nachvollziehbar zu halten.</p>
+      <button class="secondary-button" id="open-report" type="button">Information melden <span aria-hidden="true">＋</span></button>
+    </section>
+
+    <section class="report-form-section" id="report-form-section" hidden>
+      <div class="section-heading"><div><p class="eyebrow dark">RÜCKMELDUNG</p><h2>Hinweis senden</h2></div><button id="close-report" class="icon-button" aria-label="Formular schließen" type="button">×</button></div>
+      <form id="report-form">
+        <label>Betroffener Ort<input name="place" id="report-place" required placeholder="Name des Ortes"></label>
+        <label>Was möchtest du melden?
+          <select name="type" required>
+            <option value="">Bitte auswählen</option>
+            <option>Information ist veraltet</option>
+            <option>Information ist falsch</option>
+            <option>Neue Information zur Zugänglichkeit</option>
+            <option>Sonstiger Hinweis</option>
+          </select>
+        </label>
+        <label>Beschreibung<textarea name="message" rows="4" required placeholder="Beschreibe möglichst konkret, was du beobachtet hast."></textarea></label>
+        <button class="primary-button full" type="submit">Hinweis vorbereiten <span aria-hidden="true">→</span></button>
+        <p class="form-help">Demo-Version: Der Hinweis wird noch nicht an einen Server übermittelt. Du kannst ihn im nächsten Schritt als Datei speichern.</p>
+      </form>
+      <div id="report-result" class="notice" hidden></div>
+    </section>
+
+    <section class="profile-view" id="profil" hidden aria-live="polite">
+      <button class="back-link" id="back-to-places" type="button">← Zurück zu den Orten</button>
+      <div class="profile-top">
+        <p class="eyebrow dark">ORTSPROFIL · PILOTREGION</p>
+        <h2 id="profile-name">Zeppelin Museum Friedrichshafen</h2>
+        <p id="profile-location" class="muted">Friedrichshafen · Museum</p>
+        <span class="status-pill status-open">Profil in Vorbereitung</span>
+      </div>
+      <div class="quality-card">
+        <div class="quality-header"><span>INFORMATIONSQUALITÄT</span><strong id="quality-label">Noch nicht bewertet</strong></div>
+        <p id="quality-description">Für dieses Musterprofil liegen noch keine ausreichend geprüften Angaben zur Zugänglichkeit vor.</p>
+        <div class="quality-legend">
+          <span><i class="dot verified"></i> Geprüft</span>
+          <span><i class="dot partial"></i> Teilweise belegt</span>
+          <span><i class="dot unknown"></i> Noch offen</span>
+        </div>
+      </div>
+      <h3>Zugänglichkeitsinformationen</h3>
+      <div id="accessibility-items" class="access-list"></div>
+      <div class="source-note"><strong>Transparenz:</strong> Nicht erhobene oder nicht bestätigte Informationen werden ausdrücklich als offen angezeigt. Es werden keine Eigenschaften des Ortes unterstellt.</div>
+      <button class="secondary-button full" id="report-this-place" type="button">Angaben zu diesem Ort melden</button>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Hauptnavigation">
+    <a href="#start" class="nav-item active" data-nav="start"><span aria-hidden="true">⌂</span><small>Start</small></a>
+    <a href="#orte" class="nav-item" data-nav="orte"><span aria-hidden="true">⌕</span><small>Orte</small></a>
+    <a href="#vertrauen" class="nav-item" data-nav="vertrauen"><span aria-hidden="true">✓</span><small>Vertrauen</small></a>
+    <a href="#melden" class="nav-item" data-nav="melden"><span aria-hidden="true">＋</span><small>Melden</small></a>
+  </nav>
+
+  <footer><span>ACCESS PULSE</span><span>Ein Pilotprojekt für mehr Zugänglichkeit.</span></footer>
+  <script src="app.js"></script>
+</body>
+</html>
