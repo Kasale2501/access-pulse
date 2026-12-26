@@ -241,6 +241,8 @@ $("#admin-login-form").addEventListener("submit", async event => {
     $("#admin-reports-result").textContent += " Du bist im geschützten Verwaltungsbereich.";
   } catch (error) {
     adminAccessToken = "";
+    $("#admin-dashboard").hidden = true;
+    $("#admin-login-form").hidden = false;
     setAdminMessage(error.message || "Anmeldung nicht möglich.", true);
   } finally {
     button.disabled = false;
