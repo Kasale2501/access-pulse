@@ -40,3 +40,26 @@
 }
 .status-partial{background:#f6eddf;color:#805b2f}
 .status-verified{background:#e2f1e8;color:#236747}
+
+
+/* Geschützter Admin-Bereich */
+.admin-view{padding:30px 21px;background:#fff;min-height:60vh}
+.admin-login{display:grid;gap:14px;max-width:520px}
+.admin-login>p{font-size:12px;line-height:1.6;color:var(--muted)}
+.admin-login label,.admin-report label{display:grid;gap:7px;font-size:11px;font-weight:700}
+.admin-login input,.admin-report select{width:100%;padding:13px;border:1px solid var(--line);border-radius:9px;background:#fbfcfa;color:var(--ink);font:13px 'DM Sans'}
+.admin-message{font-size:12px;line-height:1.6;color:#35664e}
+.admin-message.is-error{color:#a33b32}
+.admin-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.admin-toolbar>div{display:flex;gap:8px;flex-wrap:wrap}
+.admin-toolbar .secondary-button,.admin-report .secondary-button{padding:10px 12px;font-size:11px}
+.admin-reports{display:grid;gap:13px;margin:16px 0}
+.admin-report{border:1px solid var(--line);border-radius:12px;padding:15px;background:#fbfcfa}
+.admin-report-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.admin-report-head strong{font:700 13px Manrope}
+.admin-report-head span{font-size:9px;color:var(--muted);text-align:right}
+.admin-report-type{font-size:11px;font-weight:700;color:#54746b}
+.admin-report-message{font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.admin-report .admin-save{margin-top:10px}
+.admin-entry{font-size:9px;color:#81918a;text-decoration:none}
+@media(min-width:700px){.admin-view{padding-left:42px;padding-right:42px}}
