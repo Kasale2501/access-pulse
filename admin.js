@@ -174,7 +174,7 @@ form.addEventListener("submit", async event => {
     });
     setStatus("Wenn für diese Adresse bereits ein Konto besteht, wurde ein Anmeldelink versendet. Öffne den Link auf demselben Gerät und im selben Browser. Es wird kein neues Konto angelegt.");
   } catch (_) {
-    sessionStorage.removeItem(SESSION_KEYS.verifier);
+    localStorage.removeItem(SESSION_KEYS.verifier);
     setStatus("Der Anmeldelink konnte nicht angefordert werden. Prüfe später die Supabase-E-Mail- und Weiterleitungs-Einstellungen.", "warning");
   } finally {
     setBusy(false);
