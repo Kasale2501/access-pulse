@@ -167,6 +167,128 @@ document.querySelectorAll(".nav-item").forEach(a => a.addEventListener("click", 
   document.querySelectorAll(".nav-item").forEach(x => x.classList.toggle("active", x === a));
   if ($("#profil").hidden === false) showMain();
 }));
+
+let adminAccessToken = "";
+
+function showAdmin() {
+  $("#start").hidden = true; $("#orte").hidden = true; $("#vertrauen").hidden = true;
+  $(".report-section").hidden = true; $("#profil").hidden = true; $("#report-form-section").hidden = true;
+  $("#verwaltung").hidden = false;
+  window.scrollTo({top:0, behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+  $("#admin-title").focus({preventScroll:true});
+}
+
+function showPublicApp() {
+  $("#verwaltung").hidden = true;
+  showMain({scroll:true});
+}
+
+function setAdminMessage(message, isError = false) {
+  const node = $("#admin-login-result");
+  node.textContent = message;
+  node.classList.toggle("is-error", isError);
+}
+
+async function adminLoadReports() {
+  const target = $("#admin-reports");
+  $("#admin-reports-result").textContent = "Meldungen werden geladen …";
+  const rows = await supabaseRequest(
+    "reports?select=id,place_name,report_type,message,status,created_at&order=created_at.desc",
+    {headers:{Authorization:"Bearer " + adminAccessToken}}
+  );
+  if (!rows.length) {
+    target.innerHTML = '<p class="muted">Noch keine Meldungen vorhanden.</p>';
+  } else {
+    target.innerHTML = rows.map(report => {
+      const created = new Date(report.created_at).toLocaleString("de-DE");
+      return '<article class="admin-report" data-report-id="' + escapeHtml(report.id) + '">' +
+        '<div class="admin-report-head"><strong>' + escapeHtml(report.place_name) + '</strong><span>' + escapeHtml(created) + '</span></div>' +
+        '<p class="admin-report-type">' + escapeHtml(report.report_type) + '</p>' +
+        '<p class="admin-report-message">' + escapeHtml(report.message) + '</p>' +
+        '<label>Status<select class="admin-status" aria-label="Status der Meldung">' +
+        '<option value="pending"' + (report.status === "pending" ? " selected" : "") + '>Wartet auf Prüfung</option>' +
+        '<option value="reviewed"' + (report.status === "reviewed" ? " selected" : "") + '>Geprüft</option>' +
+        '<option value="resolved"' + (report.status === "resolved" ? " selected" : "") + '>Erledigt</option>' +
+        '<option value="rejected"' + (report.status === "rejected" ? " selected" : "") + '>Abgelehnt</option>' +
+        '</select></label><button class="secondary-button admin-save" type="button">Status speichern</button></article>';
+    }).join("");
+  }
+  $("#admin-reports-result").textContent = rows.length + " Meldung(en) geladen.";
+}
+
+$("#admin-login-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = event.currentTarget.querySelector('button[type="submit"]');
+  const email = $("#admin-email").value.trim();
+  const password = $("#admin-password").value;
+  button.disabled = true;
+  setAdminMessage("Anmeldung wird geprüft …");
+  try {
+    const response = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
+      method:"POST",
+      headers:{"apikey":SUPABASE_KEY,"Content-Type":"application/json"},
+      body:JSON.stringify({email,password})
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.msg || result.message || result.error_description || "Anmeldung fehlgeschlagen.");
+    if (result.user?.app_metadata?.role !== "admin") throw new Error("Dieses Konto hat keine Admin-Berechtigung.");
+    adminAccessToken = result.access_token;
+    $("#admin-password").value = "";
+    $("#admin-login-form").hidden = true;
+    $("#admin-dashboard").hidden = false;
+    $("#admin-account-label").textContent = "Angemeldet als " + (result.user.email || "Administrator");
+    await adminLoadReports();
+    $("#admin-reports-result").textContent += " Du bist im geschützten Verwaltungsbereich.";
+  } catch (error) {
+    adminAccessToken = "";
+    setAdminMessage(error.message || "Anmeldung nicht möglich.", true);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+$("#admin-refresh").addEventListener("click", async () => {
+  try { await adminLoadReports(); }
+  catch (error) { $("#admin-reports-result").textContent = "Meldungen konnten nicht geladen werden. Bitte erneut anmelden."; }
+});
+
+$("#admin-logout").addEventListener("click", () => {
+  adminAccessToken = "";
+  $("#admin-dashboard").hidden = true;
+  $("#admin-login-form").hidden = false;
+  $("#admin-login-form").reset();
+  setAdminMessage("Du wurdest abgemeldet.");
+});
+
+$("#admin-reports").addEventListener("click", async event => {
+  const button = event.target.closest(".admin-save");
+  if (!button) return;
+  const card = button.closest("[data-report-id]");
+  const status = card.querySelector(".admin-status").value;
+  button.disabled = true;
+  button.textContent = "Speichert …";
+  try {
+    await supabaseRequest("reports?id=eq." + encodeURIComponent(card.dataset.reportId), {
+      method:"PATCH",
+      headers:{Authorization:"Bearer " + adminAccessToken,"Prefer":"return=minimal"},
+      body:JSON.stringify({status})
+    });
+    $("#admin-reports-result").textContent = "Status wurde gespeichert.";
+  } catch (error) {
+    $("#admin-reports-result").textContent = "Status konnte nicht gespeichert werden. Bitte Anmeldung prüfen.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Status speichern";
+  }
+});
+
+$("#admin-back").addEventListener("click", showPublicApp);
+$("#admin-return").addEventListener("click", showPublicApp);
+document.querySelector(".admin-entry").addEventListener("click", event => {
+  event.preventDefault();
+  showAdmin();
+});
+
 renderPlaces();
 loadPlaces().catch(error => {
   console.warn("ACCESS PULSE: Offline-/Demo-Daten werden verwendet.", error);
