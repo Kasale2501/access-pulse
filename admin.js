@@ -124,7 +124,7 @@ async function handleCallback() {
   const code = params.get("code");
   if (!code) return false;
 
-  const verifier = sessionStorage.getItem(SESSION_KEYS.verifier);
+  const verifier = localStorage.getItem(SESSION_KEYS.verifier);
   if (!verifier) {
     setStatus("Der Anmeldelink passt nicht mehr zu dieser Browsersitzung. Bitte fordere einen neuen Link an.", "warning");
     return true;
@@ -137,7 +137,7 @@ async function handleCallback() {
       auth_code: code,
       code_verifier: verifier
     });
-    sessionStorage.removeItem(SESSION_KEYS.verifier);
+    localStorage.removeItem(SESSION_KEYS.verifier);
     storeSession(session);
     window.history.replaceState({}, document.title, window.location.pathname);
     await verifyOwner(session.access_token);
@@ -163,7 +163,7 @@ form.addEventListener("submit", async event => {
   setStatus("Der einmalige Anmeldelink wird angefordert …");
   try {
     const { verifier, challenge } = await createPkcePair();
-    sessionStorage.setItem(SESSION_KEYS.verifier, verifier);
+    localStorage.setItem(SESSION_KEYS.verifier, verifier);
     const redirectTo = `${window.location.origin}${window.location.pathname}`;
     await authRequest(`otp?redirect_to=${encodeURIComponent(redirectTo)}`, {
       email,
