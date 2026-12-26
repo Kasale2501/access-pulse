@@ -74,7 +74,8 @@ async function getCurrentUser(accessToken) {
 }
 
 function clearSession() {
-  Object.values(SESSION_KEYS).forEach(key => sessionStorage.removeItem(key));
+  localStorage.removeItem(SESSION_KEYS.verifier);
+  [SESSION_KEYS.access, SESSION_KEYS.refresh, SESSION_KEYS.expires].forEach(key => sessionStorage.removeItem(key));
   confirmedPanel.hidden = true;
   form.hidden = false;
   setBusy(false);
