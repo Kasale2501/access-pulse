@@ -35,7 +35,11 @@ async function supabaseRequest(path, options = {}) {
     const detail = await response.text().catch(() => "");
     throw new Error("Supabase " + response.status + ": " + detail.slice(0, 240));
   }
-  return response.status === 204 ? null : response.json();
+
+  // Supabase may return 201/204 with an intentionally empty body (return=minimal).
+  // Read as text first so an empty successful response is not mistaken for an error.
+  const responseBody = await response.text();
+  return responseBody ? JSON.parse(responseBody) : null;
 }
 
 async function loadPlaces() {
