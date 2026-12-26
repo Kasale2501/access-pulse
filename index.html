@@ -11,6 +11,7 @@
   <title>ACCESS PULSE – Orte zugänglich machen</title>
 </head>
 <body>
+  <a class="skip-link" href="#app">Zum Inhalt springen</a>
   <header class="topbar">
     <a class="brand" href="#start" aria-label="ACCESS PULSE Startseite">
       <span class="brand-mark" aria-hidden="true">A</span>
@@ -19,7 +20,7 @@
     <span class="region-tag">BODENSEEREGION</span>
   </header>
 
-  <main id="app">
+  <main id="app" tabindex="-1">
     <section class="hero" id="start">
       <div class="eyebrow"><span class="pulse-dot"></span> ZUGÄNGLICHKEIT SICHTBAR MACHEN</div>
       <h1>Finde Orte,<br><em>die zu dir passen.</em></h1>
@@ -35,10 +36,10 @@
       </div>
       <label class="searchbox">
         <span aria-hidden="true">⌕</span>
-        <input id="search-input" type="search" placeholder="Ort, Stadt oder Einrichtung suchen" autocomplete="off">
+        <input id="search-input" type="search" aria-label="Orte nach Name, Stadt oder Einrichtung suchen" placeholder="Ort, Stadt oder Einrichtung suchen" autocomplete="off">
         <button id="clear-search" class="clear-search" type="button" aria-label="Suche löschen" hidden>×</button>
       </label>
-      <div class="filter-row" aria-label="Suchfilter">
+      <div class="filter-row" role="group" aria-label="Orte nach Kategorie filtern">
         <button class="filter-chip active" data-filter="alle" type="button">Alle Orte</button>
         <button class="filter-chip" data-filter="museum" type="button">Museen</button>
         <button class="filter-chip" data-filter="freizeit" type="button">Freizeit</button>
@@ -85,13 +86,13 @@
       <div id="report-result" class="notice" hidden></div>
     </section>
 
-    <section class="profile-view" id="profil" hidden aria-live="polite">
+    <section class="profile-view" id="profil" hidden aria-labelledby="profile-name">
       <button class="back-link" id="back-to-places" type="button">← Zurück zu den Orten</button>
       <div class="profile-top">
         <p class="eyebrow dark">ORTSPROFIL · PILOTREGION</p>
-        <h2 id="profile-name">Zeppelin Museum Friedrichshafen</h2>
+        <h2 id="profile-name" tabindex="-1">Zeppelin Museum Friedrichshafen</h2>
         <p id="profile-location" class="muted">Friedrichshafen · Museum</p>
-        <span class="status-pill status-open">Profil in Vorbereitung</span>
+        <span class="status-pill status-open" id="profile-status">Noch offen</span>
       </div>
       <div class="quality-card">
         <div class="quality-header"><span>INFORMATIONSQUALITÄT</span><strong id="quality-label">Noch nicht bewertet</strong></div>
