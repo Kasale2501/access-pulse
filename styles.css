@@ -12,3 +12,26 @@
 .access-item-copy small{font:400 11px/1.65 'DM Sans';color:var(--muted)}
 .access-status{display:inline-block;width:max-content;max-width:100%;margin-top:2px;padding:5px 8px;border-radius:20px;background:#f6eddf;color:#946b3c;font-size:9px;font-weight:700}
 .source-note a{color:var(--green);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+
+
+/* Minimaler, barrierearmer Administrator-Zugang – kein finales App-Redesign */
+.admin-page{min-height:100vh;padding-bottom:0}
+.admin-main{min-height:calc(100vh - 66px);display:grid;place-items:start center;padding:34px 18px}
+.admin-card{width:100%;max-width:480px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px 22px;box-shadow:0 12px 35px #1733310b}
+.admin-card h1{font:800 clamp(27px,7vw,34px)/1.15 Manrope,sans-serif;letter-spacing:-1px;margin:0 0 12px}
+.admin-intro{font-size:13px;line-height:1.65;color:var(--muted);margin:0 0 25px}
+.admin-card form{display:grid;gap:10px}
+.admin-card label{font-size:12px;font-weight:700}
+.admin-card input{width:100%;min-height:50px;border:1px solid #cbd9d0;border-radius:10px;padding:13px;font:16px 'DM Sans';color:var(--ink);background:#fff}
+.admin-card input:focus-visible,.admin-card button:focus-visible,.admin-back:focus-visible{outline:3px solid #9abf9f;outline-offset:3px}
+.admin-submit{width:100%;margin-top:5px;min-height:50px}
+.admin-submit:disabled{opacity:.65;cursor:wait}
+.admin-status{min-height:56px;margin:18px 0 0;padding:13px;border-radius:10px;background:#eef3ed;color:#405b52;font-size:12px;line-height:1.6}
+.admin-status[data-type="warning"]{background:#fbf1e4;color:#79572f}
+.admin-status[data-type="success"]{background:#e8f4eb;color:#315d42}
+.admin-confirmed{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.admin-confirmed h2{font:700 19px Manrope;margin:0 0 8px}
+.admin-confirmed p,.admin-footnote{font-size:12px;line-height:1.65;color:var(--muted)}
+.admin-footnote{margin:22px 0 16px}
+.admin-back{display:inline-block;color:var(--green);font-size:12px;font-weight:700;text-underline-offset:3px}
+@media(min-width:700px){.admin-main{padding-top:60px}.admin-card{padding:34px}}
