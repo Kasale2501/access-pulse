@@ -1,4 +1,4 @@
-const CACHE = "access-pulse-v4";
+const CACHE = "access-pulse-v5";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -55,17 +55,14 @@ self.addEventListener("fetch", event => {
 
   if (!isAppFile) return;
 
+  // Prefer the newest app files while online; use the cache only when offline.
   event.respondWith(
-    caches.match(request).then(cached => {
-      if (cached) return cached;
+    fetch(request).then(response => {
+      if (!response || !response.ok) return response;
 
-      return fetch(request).then(response => {
-        if (!response || !response.ok) return response;
-
-        const copy = response.clone();
-        caches.open(CACHE).then(cache => cache.put(request, copy));
-        return response;
-      });
-    })
+      const copy = response.clone();
+      caches.open(CACHE).then(cache => cache.put(request, copy));
+      return response;
+    }).catch(() => caches.match(request))
   );
 });
