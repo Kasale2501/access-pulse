@@ -31,7 +31,7 @@
     <section class="search-section" id="orte">
       <div class="section-heading">
         <div><p class="eyebrow dark">ENTDECKEN</p><h2>Orte finden</h2></div>
-        <span class="result-count" id="result-count">1 Ort</span>
+        <span class="result-count" id="result-count">Orte werden geladen</span>
       </div>
       <label class="searchbox">
         <span aria-hidden="true">⌕</span>
@@ -68,7 +68,7 @@
     <section class="report-form-section" id="report-form-section" hidden>
       <div class="section-heading"><div><p class="eyebrow dark">RÜCKMELDUNG</p><h2>Hinweis senden</h2></div><button id="close-report" class="icon-button" aria-label="Formular schließen" type="button">×</button></div>
       <form id="report-form">
-        <label>Betroffener Ort<input name="place" id="report-place" required placeholder="Name des Ortes"></label>
+        <label>Betroffener Ort<input name="place" id="report-place" required minlength="2" maxlength="160" placeholder="Name des Ortes"></label>
         <label>Was möchtest du melden?
           <select name="type" required>
             <option value="">Bitte auswählen</option>
@@ -78,24 +78,24 @@
             <option>Sonstiger Hinweis</option>
           </select>
         </label>
-        <label>Beschreibung<textarea name="message" rows="4" required placeholder="Beschreibe möglichst konkret, was du beobachtet hast."></textarea></label>
-        <button class="primary-button full" type="submit">Hinweis vorbereiten <span aria-hidden="true">→</span></button>
-        <p class="form-help">Demo-Version: Der Hinweis wird noch nicht an einen Server übermittelt. Du kannst ihn im nächsten Schritt als Datei speichern.</p>
+        <label>Beschreibung<textarea name="message" rows="4" required minlength="10" maxlength="3000" placeholder="Beschreibe möglichst konkret, was du beobachtet hast."></textarea></label>
+        <button class="primary-button full" type="submit">Hinweis senden <span aria-hidden="true">→</span></button>
+        <p class="form-help">Dein Hinweis wird an ACCESS PULSE übermittelt. Bitte gib keine sensiblen persönlichen Daten an.</p>
       </form>
-      <div id="report-result" class="notice" hidden></div>
+      <div id="report-result" class="notice" role="status" aria-live="polite" hidden></div>
     </section>
 
     <section class="profile-view" id="profil" hidden aria-live="polite">
       <button class="back-link" id="back-to-places" type="button">← Zurück zu den Orten</button>
       <div class="profile-top">
         <p class="eyebrow dark">ORTSPROFIL · PILOTREGION</p>
-        <h2 id="profile-name">Zeppelin Museum Friedrichshafen</h2>
-        <p id="profile-location" class="muted">Friedrichshafen · Museum</p>
-        <span class="status-pill status-open">Profil in Vorbereitung</span>
+        <h2 id="profile-name">Ort</h2>
+        <p id="profile-location" class="muted"></p>
+        <span class="status-pill status-open">Informationsqualität offen</span>
       </div>
       <div class="quality-card">
         <div class="quality-header"><span>INFORMATIONSQUALITÄT</span><strong id="quality-label">Noch nicht bewertet</strong></div>
-        <p id="quality-description">Für dieses Musterprofil liegen noch keine ausreichend geprüften Angaben zur Zugänglichkeit vor.</p>
+        <p id="quality-description">Die Informationen werden geladen.</p>
         <div class="quality-legend">
           <span><i class="dot verified"></i> Geprüft</span>
           <span><i class="dot partial"></i> Teilweise belegt</span>
