@@ -12,3 +12,31 @@
 .access-item-copy small{font:400 11px/1.65 'DM Sans';color:var(--muted)}
 .access-status{display:inline-block;width:max-content;max-width:100%;margin-top:2px;padding:5px 8px;border-radius:20px;background:#f6eddf;color:#946b3c;font-size:9px;font-weight:700}
 .source-note a{color:var(--green);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+
+
+/* Tastaturbedienung und sichtbarer Fokus */
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{
+  outline:3px solid #a6c94b;
+  outline-offset:3px;
+}
+.searchbox:focus-within{
+  outline:3px solid #a6c94b;
+  outline-offset:3px;
+}
+.skip-link{
+  position:fixed;
+  top:8px;
+  left:8px;
+  z-index:100;
+  padding:12px 16px;
+  border-radius:8px;
+  background:var(--lime);
+  color:var(--green);
+  font-weight:700;
+  transform:translateY(-160%);
+}
+.skip-link:focus{
+  transform:translateY(0);
+}
+.status-partial{background:#f6eddf;color:#805b2f}
+.status-verified{background:#e2f1e8;color:#236747}
