@@ -76,7 +76,12 @@ function showProfile(id) {
   if (!p) return;
   $("#profile-name").textContent = p.name;
   $("#profile-location").textContent = p.city + " · " + p.categoryLabel;
-  $(".status-pill").textContent = "Angaben teilweise belegt";
+  const status = $("#profile-status");
+  status.textContent = p.quality || "Noch offen";
+  status.classList.remove("status-open", "status-partial", "status-verified");
+  const qualityText = String(p.quality || "").toLocaleLowerCase("de");
+  status.classList.add(qualityText.includes("geprüft") ? "status-verified" :
+    qualityText.includes("teilweise") ? "status-partial" : "status-open");
   $("#quality-label").textContent = p.quality;
   $("#quality-description").textContent = p.description;
   $("#accessibility-items").innerHTML = p.items.map(item => {
@@ -93,12 +98,14 @@ function showProfile(id) {
     " Quellenprüfung: " + checked + ". " + source + ".";
   $("#orte").hidden = true; $("#start").hidden = true; $("#vertrauen").hidden = true; $(".report-section").hidden = true;
   $("#profil").hidden = false; $("#report-form-section").hidden = true;
-  window.scrollTo({top:0, behavior:"smooth"});
+  window.scrollTo({top:0, behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+  $("#profile-name").focus({preventScroll:true});
 }
-function showMain() {
+function showMain({focusSearch = false} = {}) {
   $("#orte").hidden = false; $("#start").hidden = false; $("#vertrauen").hidden = false;
   $(".report-section").hidden = false; $("#profil").hidden = true;
-  window.scrollTo({top:0, behavior:"smooth"});
+  window.scrollTo({top:0, behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+  if (focusSearch) $("#search-input").focus({preventScroll:true});
 }
 list.addEventListener("click", e => { const b = e.target.closest("[data-place]"); if (b) showProfile(b.dataset.place); });
 search.addEventListener("input", () => { $("#clear-search").hidden = !search.value; renderPlaces(); });
@@ -107,15 +114,20 @@ document.querySelectorAll(".filter-chip").forEach(b => b.addEventListener("click
   document.querySelectorAll(".filter-chip").forEach(x => x.classList.toggle("active", x === b));
   activeFilter = b.dataset.filter; renderPlaces();
 }));
-$("#back-to-places").addEventListener("click", showMain);
+$("#back-to-places").addEventListener("click", () => showMain({focusSearch:true}));
 $("#trust-profile-link").addEventListener("click", e => { e.preventDefault(); showProfile("zeppelin-museum"); });
 function openReport(place = "") {
   showMain(); $("#report-form-section").hidden = false; $("#report-place").value = place;
-  $("#report-result").hidden = true; $("#report-form-section").scrollIntoView({behavior:"smooth"});
+  $("#report-result").hidden = true;
+  $("#report-form-section").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+  $("#report-place").focus({preventScroll:true});
 }
 $("#open-report").addEventListener("click", () => openReport());
 $("#report-this-place").addEventListener("click", () => openReport($("#profile-name").textContent));
-$("#close-report").addEventListener("click", () => $("#report-form-section").hidden = true);
+$("#close-report").addEventListener("click", () => {
+  $("#report-form-section").hidden = true;
+  $("#open-report").focus();
+});
 
 $("#report-form").addEventListener("submit", async e => {
   e.preventDefault();
