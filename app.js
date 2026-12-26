@@ -210,7 +210,10 @@ async function adminLoadReports() {
         '<option value="reviewed"' + (report.status === "reviewed" ? " selected" : "") + '>Geprüft</option>' +
         '<option value="resolved"' + (report.status === "resolved" ? " selected" : "") + '>Erledigt</option>' +
         '<option value="rejected"' + (report.status === "rejected" ? " selected" : "") + '>Abgelehnt</option>' +
-        '</select></label><button class="secondary-button admin-save" type="button">Status speichern</button></article>';
+        '</select></label><button class="secondary-button admin-save" type="button">Status speichern</button>' +
+        (report.report_type === "Neue Information zur Zugänglichkeit" && report.status === "pending" ?
+          '<button class="secondary-button admin-promote" type="button">Als Ortsinfo übernehmen</button>' : '') +
+        '</article>';
     }).join("");
   }
   $("#admin-reports-result").textContent = rows.length + " Meldung(en) geladen.";
@@ -263,6 +266,49 @@ $("#admin-logout").addEventListener("click", () => {
 });
 
 $("#admin-reports").addEventListener("click", async event => {
+  const promoteButton = event.target.closest(".admin-promote");
+  if (promoteButton) {
+    const card = promoteButton.closest("[data-report-id]");
+    const reportId = card.dataset.reportId;
+    const placeName = card.querySelector(".admin-report-head strong").textContent.trim();
+    const message = card.querySelector(".admin-report-message").textContent.trim();
+    const matchingPlace = places.find(place => place.name.trim().toLocaleLowerCase("de") === placeName.toLocaleLowerCase("de"));
+    if (!matchingPlace) {
+      $("#admin-reports-result").textContent = "Der Ort ist keinem bestehenden Ortsprofil eindeutig zugeordnet. Es wurde nichts veröffentlicht.";
+      return;
+    }
+    const approved = window.confirm("Diesen Hinweis nach deiner inhaltlichen Prüfung im öffentlichen Ortsprofil von " + matchingPlace.name + " anzeigen?\n\nDer Hinweis wird als Nutzerhinweis gekennzeichnet. Eine unabhängige Vor-Ort-Prüfung wird NICHT behauptet.");
+    if (!approved) return;
+    promoteButton.disabled = true;
+    promoteButton.textContent = "Wird übernommen …";
+    try {
+      await supabaseRequest("accessibility_items", {
+        method:"POST",
+        headers:{Authorization:"Bearer " + adminAccessToken,"Prefer":"return=minimal"},
+        body:JSON.stringify({
+          place_id:matchingPlace.id,
+          title:"Hinweis aus der Community",
+          description:message,
+          source_label:"Nutzerhinweis – redaktionell geprüft, nicht unabhängig vor Ort bestätigt",
+          independently_verified:false
+        })
+      });
+      await supabaseRequest("reports?id=eq." + encodeURIComponent(reportId), {
+        method:"PATCH",
+        headers:{Authorization:"Bearer " + adminAccessToken,"Prefer":"return=minimal"},
+        body:JSON.stringify({status:"reviewed"})
+      });
+      $("#admin-reports-result").textContent = "Hinweis wurde ins Ortsprofil übernommen und als geprüft markiert.";
+      await adminLoadReports();
+    } catch (error) {
+      $("#admin-reports-result").textContent = "Übernahme nicht vollständig möglich. Bitte Ortsprofil und Meldungsstatus prüfen, bevor du es erneut versuchst.";
+      console.error("ACCESS PULSE: report promotion failed:", error);
+      promoteButton.disabled = false;
+      promoteButton.textContent = "Als Ortsinfo übernehmen";
+    }
+    return;
+  }
+
   const button = event.target.closest(".admin-save");
   if (!button) return;
   const card = button.closest("[data-report-id]");
@@ -276,9 +322,9 @@ $("#admin-reports").addEventListener("click", async event => {
       body:JSON.stringify({status})
     });
     $("#admin-reports-result").textContent = "Status wurde gespeichert.";
+    await adminLoadReports();
   } catch (error) {
     $("#admin-reports-result").textContent = "Status konnte nicht gespeichert werden. Bitte Anmeldung prüfen.";
-  } finally {
     button.disabled = false;
     button.textContent = "Status speichern";
   }
