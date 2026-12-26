@@ -1,57 +1,273 @@
-const places = [
-  {id:"zeppelin-museum",name:"Zeppelin Museum Friedrichshafen",city:"Friedrichshafen",category:"museum",categoryLabel:"Museum",icon:"🏛",quality:"Teilweise belegt",description:"Diese Angaben stammen aus den offiziellen Informationen des Zeppelin Museums. ACCESS PULSE hat sie nicht durch einen eigenen Vor-Ort-Test bestätigt. Einzelne Bedingungen können sich ändern; kläre wichtige Anforderungen vor deinem Besuch direkt mit dem Museum.",items:[
-    ["Stufenloser Zugang und Türen","Laut Museum ist der Eingang ebenerdig und mit elektrischen Türen und Türöffnern ausgestattet. Das Gebäude sowie die Ausstellungs- und Veranstaltungsräume sind laut Museum mit dem Rollstuhl erreichbar."],
-    ["Aufzug und Etagen","Die Ausstellungsräume im 1. und 2. Obergeschoss sind laut Museum über einen Aufzug erreichbar."],
-    ["Barrierefreie Toilette","Laut Museum befindet sich im Erdgeschoss hinter der Garderobe eine rollstuhlgeeignete Toilette. Sie ist mit einem Euroschlüssel zugänglich; ein Schlüssel ist an der Kasse oder im Museumsshop erhältlich."],
-    ["Parkplätze","Das Museum nennt drei ausgeschilderte Behindertenparkplätze an der Ostseite des Gebäudes."],
-    ["Anreise mit Bahn und Bus","Laut Museum liegt der Bahnhof Friedrichshafen-Hafen etwa 100 Meter vom Museumseingang entfernt und ist über einen Aufzug erreichbar. Von der Bushaltestelle Friedrichshafen-Hafenbahnhof sind es etwa 200 Meter."],
-    ["Angebote für blinde und sehbehinderte Menschen","Das Museum nennt taktile Objekte, Führungen zum Anfassen sowie digitale Angebote mit ausführlichen Objektbeschreibungen und erweiterter Wegführung. Außerdem gibt es den Podcast „Sag mir, was du siehst“."],
-    ["Angebote für gehörlose Menschen","Das Museum bietet Führungen in Deutscher Gebärdensprache an. Im ZeppGuide gibt es außerdem eine DGS-Tour; auf der Website stehen DGS-Videos zu zentralen Inhalten und zur Besuchsplanung bereit."],
-    ["Weitere Hilfsmittel","Laut Museum können zwei manuelle Rollstühle, ein Rollator, Gehstöcke und tragbare Klapphocker gegen Pfand ausgeliehen werden. Assistenzhunde sind willkommen."],
-    ["Restaurant","Das Restaurant ist laut Museum während der Museumsöffnungszeiten über einen Aufzug erreichbar. Ein separater Restaurantzugang mit Treppe ist nicht barrierefrei."]
-  ]}
-];
-const $ = s => document.querySelector(s);
-const list = $("#places-list"), search = $("#search-input"), empty = $("#empty-state");
+const SUPABASE_URL = "https://xkvvypgmplucaabiyujg.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_P5L8KSpzzi-SRrRyFDWW7w_s1IHmZKL";
+const API = `${SUPABASE_URL}/rest/v1`;
+
+const $ = selector => document.querySelector(selector);
+const list = $("#places-list");
+const search = $("#search-input");
+const empty = $("#empty-state");
+let places = [];
 let activeFilter = "alle";
-function renderPlaces(){
-  const q = search.value.trim().toLocaleLowerCase("de");
-  const matches = places.filter(p => (activeFilter==="alle" || p.category===activeFilter) && `${p.name} ${p.city} ${p.categoryLabel}`.toLocaleLowerCase("de").includes(q));
-  list.innerHTML = matches.map(p=>`<button class="place-card" type="button" data-place="${p.id}">
-    <span class="place-symbol" aria-hidden="true">${p.icon}</span><span class="place-info"><strong>${p.name}</strong><small>${p.city} · ${p.categoryLabel}</small><small class="quality-mini"><i></i>${p.quality}</small></span><span class="place-arrow" aria-hidden="true">›</span></button>`).join("");
-  $("#result-count").textContent = `${matches.length} ${matches.length===1?"Ort":"Orte"}`;
-  empty.hidden = matches.length>0;
+
+function escapeHtml(value = "") {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
 }
-function showProfile(id){
-  const p=places.find(x=>x.id===id); if(!p)return;
-  $("#profile-name").textContent=p.name; $("#profile-location").textContent=`${p.city} · ${p.categoryLabel}`;
-  $(".status-pill").textContent="Angaben teilweise belegt";
-  $("#quality-label").textContent=p.quality; $("#quality-description").textContent=p.description;
-  $("#accessibility-items").innerHTML=p.items.map(([a,b])=>`<div class="access-item"><div class="access-item-copy"><strong>${a}</strong><small>${b}</small><span class="access-status">Angabe des Museums · nicht vor Ort geprüft</span></div></div>`).join("");
-  $(".source-note").innerHTML=`<strong>Quelle und Einordnung:</strong> Angaben laut offizieller Website des Zeppelin Museums. Keine unabhängige Vor-Ort-Prüfung durch ACCESS PULSE. Quellenprüfung: 25.12.2026. <a href="https://www.zeppelin-museum.de/barrierefreiheit" target="_blank" rel="noopener noreferrer">Offizielle Informationen zur Barrierefreiheit</a>.`;
-  $("#orte").hidden=true; $("#start").hidden=true; $("#vertrauen").hidden=true; $(".report-section").hidden=true;
-  $("#profil").hidden=false; $("#report-form-section").hidden=true;
-  window.scrollTo({top:0,behavior:"smooth"});
+
+async function apiRequest(path, options = {}) {
+  const response = await fetch(`${API}/${path}`, {
+    ...options,
+    headers: {
+      apikey: SUPABASE_PUBLISHABLE_KEY,
+      Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    }
+  });
+  if (!response.ok) {
+    const details = await response.text().catch(() => "");
+    throw new Error(`Supabase antwortet mit ${response.status}. ${details}`);
+  }
+  if (response.status === 204) return null;
+  return response.json();
 }
-function showMain(){ $("#orte").hidden=false; $("#start").hidden=false; $("#vertrauen").hidden=false; $(".report-section").hidden=false; $("#profil").hidden=true; window.scrollTo({top:0,behavior:"smooth"}); }
-list.addEventListener("click",e=>{const b=e.target.closest("[data-place]");if(b)showProfile(b.dataset.place)});
-search.addEventListener("input",()=>{$("#clear-search").hidden=!search.value;renderPlaces()});
-$("#clear-search").addEventListener("click",()=>{search.value="";$("#clear-search").hidden=true;renderPlaces();search.focus()});
-document.querySelectorAll(".filter-chip").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".filter-chip").forEach(x=>x.classList.toggle("active",x===b));activeFilter=b.dataset.filter;renderPlaces()}));
-$("#back-to-places").addEventListener("click",showMain);
-$("#trust-profile-link").addEventListener("click",e=>{e.preventDefault();showProfile("zeppelin-museum")});
-function openReport(place=""){showMain();$("#report-form-section").hidden=false;$("#report-place").value=place;$("#report-result").hidden=true;$("#report-form-section").scrollIntoView({behavior:"smooth"});}
-$("#open-report").addEventListener("click",()=>openReport());
-$("#report-this-place").addEventListener("click",()=>openReport($("#profile-name").textContent));
-$("#close-report").addEventListener("click",()=>$("#report-form-section").hidden=true);
-$("#report-form").addEventListener("submit",e=>{
-  e.preventDefault();const data=Object.fromEntries(new FormData(e.currentTarget).entries());
-  data.createdAt=new Date().toISOString();data.project="ACCESS PULSE";
-  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
-  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="access-pulse-hinweis.json";a.click();URL.revokeObjectURL(url);
-  $("#report-result").hidden=false;$("#report-result").textContent="Dein Hinweis wurde als JSON-Datei vorbereitet. Er wurde noch nicht online übermittelt. Für den Live-Betrieb wird später ein Empfangskanal angebunden.";
-  e.currentTarget.reset();
+
+function showMessage(message, type = "info") {
+  let notice = $("#connection-notice");
+  if (!notice) {
+    notice = document.createElement("p");
+    notice.id = "connection-notice";
+    notice.className = "form-help";
+    list.before(notice);
+  }
+  notice.dataset.type = type;
+  notice.textContent = message;
+  notice.hidden = false;
+}
+
+function hideMessage() {
+  const notice = $("#connection-notice");
+  if (notice) notice.hidden = true;
+}
+
+async function loadPlaces() {
+  showMessage("Ortsdaten werden geladen …");
+  try {
+    const rows = await apiRequest(
+      "places?select=id,name,city,category,category_label,summary,source_url,source_checked_at,data_quality&order=name.asc"
+    );
+    const itemRows = await apiRequest(
+      "accessibility_items?select=id,place_id,title,description,source_label,independently_verified,sort_order&order=sort_order.asc"
+    );
+
+    places = rows.map(place => ({
+      ...place,
+      icon: place.category === "museum" ? "🏛" : "📍",
+      quality: place.data_quality,
+      description: place.summary,
+      items: itemRows
+        .filter(item => item.place_id === place.id)
+        .map(item => ({
+          title: item.title,
+          description: item.description,
+          sourceLabel: item.source_label,
+          independentlyVerified: item.independently_verified
+        }))
+    }));
+
+    hideMessage();
+    renderPlaces();
+    if (places.length === 0) {
+      showMessage("In der Datenbank sind derzeit noch keine Orte eingetragen.");
+    }
+  } catch (error) {
+    console.error("ACCESS PULSE: Ortsdaten konnten nicht geladen werden.", error);
+    places = [];
+    renderPlaces();
+    showMessage("Die Ortsdaten konnten gerade nicht geladen werden. Bitte prüfe deine Internetverbindung und versuche es später erneut.", "error");
+  }
+}
+
+function renderPlaces() {
+  const query = search.value.trim().toLocaleLowerCase("de");
+  const matches = places.filter(place =>
+    (activeFilter === "alle" || place.category === activeFilter) &&
+    `${place.name} ${place.city} ${place.category_label}`.toLocaleLowerCase("de").includes(query)
+  );
+
+  list.innerHTML = matches.map(place => `
+    <button class="place-card" type="button" data-place="${escapeHtml(place.id)}">
+      <span class="place-symbol" aria-hidden="true">${escapeHtml(place.icon)}</span>
+      <span class="place-info">
+        <strong>${escapeHtml(place.name)}</strong>
+        <small>${escapeHtml(place.city)} · ${escapeHtml(place.category_label)}</small>
+        <small class="quality-mini"><i></i>${escapeHtml(place.quality)}</small>
+      </span>
+      <span class="place-arrow" aria-hidden="true">›</span>
+    </button>
+  `).join("");
+
+  $("#result-count").textContent = `${matches.length} ${matches.length === 1 ? "Ort" : "Orte"}`;
+  empty.hidden = matches.length > 0;
+}
+
+function showProfile(id) {
+  const place = places.find(entry => entry.id === id);
+  if (!place) return;
+
+  $("#profile-name").textContent = place.name;
+  $("#profile-location").textContent = `${place.city} · ${place.category_label}`;
+  $(".status-pill").textContent = place.data_quality || "Informationsqualität offen";
+  $("#quality-label").textContent = place.quality || "Noch offen";
+  $("#quality-description").textContent = place.description || "Für diesen Ort liegt noch keine Beschreibung vor.";
+
+  $("#accessibility-items").innerHTML = place.items.map(item => `
+    <div class="access-item">
+      <div class="access-item-copy">
+        <strong>${escapeHtml(item.title)}</strong>
+        <small>${escapeHtml(item.description)}</small>
+        <span class="access-status">${escapeHtml(item.sourceLabel || "Quelle nicht angegeben")}</span>
+      </div>
+    </div>
+  `).join("");
+
+  const sourceNote = $(".source-note");
+  sourceNote.replaceChildren();
+  const heading = document.createElement("strong");
+  heading.textContent = "Quelle und Einordnung: ";
+  sourceNote.append(heading);
+  sourceNote.append(document.createTextNode(
+    place.source_checked_at
+      ? ` Quellenprüfung: ${new Date(`${place.source_checked_at}T12:00:00`).toLocaleDateString("de-DE")}. `
+      : " Für diese Angaben ist noch kein Prüfdatum hinterlegt. "
+  ));
+  if (place.source_url) {
+    const link = document.createElement("a");
+    link.href = place.source_url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Quelle öffnen";
+    sourceNote.append(link);
+  } else {
+    sourceNote.append(document.createTextNode("Keine externe Quelle hinterlegt."));
+  }
+
+  $("#orte").hidden = true;
+  $("#start").hidden = true;
+  $("#vertrauen").hidden = true;
+  $(".report-section").hidden = true;
+  $("#profil").hidden = false;
+  $("#report-form-section").hidden = true;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function showMain() {
+  $("#orte").hidden = false;
+  $("#start").hidden = false;
+  $("#vertrauen").hidden = false;
+  $(".report-section").hidden = false;
+  $("#profil").hidden = true;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+list.addEventListener("click", event => {
+  const button = event.target.closest("[data-place]");
+  if (button) showProfile(button.dataset.place);
 });
-document.querySelectorAll(".nav-item").forEach(a=>a.addEventListener("click",()=>{document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x===a));if($("#profil").hidden===false)showMain()}));
+
+search.addEventListener("input", () => {
+  $("#clear-search").hidden = !search.value;
+  renderPlaces();
+});
+
+$("#clear-search").addEventListener("click", () => {
+  search.value = "";
+  $("#clear-search").hidden = true;
+  renderPlaces();
+  search.focus();
+});
+
+document.querySelectorAll(".filter-chip").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".filter-chip").forEach(chip => {
+      chip.classList.toggle("active", chip === button);
+    });
+    activeFilter = button.dataset.filter;
+    renderPlaces();
+  });
+});
+
+$("#back-to-places").addEventListener("click", showMain);
+$("#trust-profile-link").addEventListener("click", event => {
+  event.preventDefault();
+  const samplePlace = places[0];
+  if (samplePlace) showProfile(samplePlace.id);
+});
+
+function openReport(placeName = "") {
+  showMain();
+  $("#report-form-section").hidden = false;
+  $("#report-place").value = placeName;
+  $("#report-result").hidden = true;
+  $("#report-form-section").scrollIntoView({ behavior: "smooth" });
+}
+
+$("#open-report").addEventListener("click", () => openReport());
+$("#report-this-place").addEventListener("click", () => {
+  openReport($("#profile-name").textContent);
+});
+$("#close-report").addEventListener("click", () => {
+  $("#report-form-section").hidden = true;
+});
+
+$("#report-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const submitButton = form.querySelector('button[type="submit"]');
+  const data = Object.fromEntries(new FormData(form).entries());
+
+  submitButton.disabled = true;
+  submitButton.textContent = "Wird gesendet …";
+  $("#report-result").hidden = true;
+
+  try {
+    await apiRequest("reports", {
+      method: "POST",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({
+        place_name: data.place.trim(),
+        report_type: data.type,
+        message: data.message.trim()
+      })
+    });
+    $("#report-result").hidden = false;
+    $("#report-result").textContent = "Vielen Dank! Dein Hinweis wurde erfolgreich an ACCESS PULSE übermittelt.";
+    form.reset();
+  } catch (error) {
+    console.error("ACCESS PULSE: Hinweis konnte nicht gesendet werden.", error);
+    $("#report-result").hidden = false;
+    $("#report-result").textContent = "Dein Hinweis konnte nicht übermittelt werden. Bitte versuche es später erneut. Deine Eingaben sind noch vorhanden.";
+  } finally {
+    submitButton.disabled = false;
+    submitButton.innerHTML = 'Hinweis senden <span aria-hidden="true">→</span>';
+  }
+});
+
+document.querySelectorAll(".nav-item").forEach(link => {
+  link.addEventListener("click", () => {
+    document.querySelectorAll(".nav-item").forEach(item => {
+      item.classList.toggle("active", item === link);
+    });
+    if (!$("#profil").hidden) showMain();
+  });
+});
+
 renderPlaces();
-if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./service-worker.js").catch(()=>{});
+loadPlaces();
+
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("./service-worker.js").catch(error => {
+    console.warn("ACCESS PULSE: Offline-Funktion konnte nicht registriert werden.", error);
+  });
+}
