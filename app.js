@@ -101,10 +101,12 @@ function showProfile(id) {
   window.scrollTo({top:0, behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
   $("#profile-name").focus({preventScroll:true});
 }
-function showMain({focusSearch = false} = {}) {
+function showMain({focusSearch = false, scroll = true} = {}) {
   $("#orte").hidden = false; $("#start").hidden = false; $("#vertrauen").hidden = false;
   $(".report-section").hidden = false; $("#profil").hidden = true;
-  window.scrollTo({top:0, behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+  if (scroll) {
+    window.scrollTo({top:0, behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+  }
   if (focusSearch) $("#search-input").focus({preventScroll:true});
 }
 list.addEventListener("click", e => { const b = e.target.closest("[data-place]"); if (b) showProfile(b.dataset.place); });
@@ -117,7 +119,7 @@ document.querySelectorAll(".filter-chip").forEach(b => b.addEventListener("click
 $("#back-to-places").addEventListener("click", () => showMain({focusSearch:true}));
 $("#trust-profile-link").addEventListener("click", e => { e.preventDefault(); showProfile("zeppelin-museum"); });
 function openReport(place = "") {
-  showMain(); $("#report-form-section").hidden = false; $("#report-place").value = place;
+  showMain({scroll:false}); $("#report-form-section").hidden = false; $("#report-place").value = place;
   $("#report-result").hidden = true;
   $("#report-form-section").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
   $("#report-place").focus({preventScroll:true});
