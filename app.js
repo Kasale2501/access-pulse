@@ -515,9 +515,7 @@ window.addEventListener("pagehide",()=>{assistantActive=false;if(speechRecogniti
   }
   if(mode==="voice"||(!mode&&voiceFirst)){
    const button=document.getElementById("voice-start");
-   const panel=document.querySelector(".voice-panel");
-   if(panel) panel.scrollIntoView({behavior:"smooth",block:"center"});
-   if(button) button.focus({preventScroll:true});
+   if(button){button.scrollIntoView({behavior:"smooth",block:"center"});button.focus({preventScroll:true});}
    const status=document.getElementById("voice-status");
    if(status) status.textContent="Sprachbedienung bereit. Tippe auf „Mit mir sprechen“, um das Mikrofon zu aktivieren. Es wird nicht automatisch eingeschaltet.";
    return;
