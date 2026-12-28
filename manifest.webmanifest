@@ -5,12 +5,12 @@
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f7f8f4",
-  "theme_color": "#123c3a",
+  "background_color": "#f3f7fc",
+  "theme_color": "#eef5ff",
   "lang": "de",
   "icons": [
     {
-      "src": "assets/icon.svg",
+      "src": "assets/access-pulse-logo.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
