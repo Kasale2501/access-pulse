@@ -1,7 +1,7 @@
 {
   "name": "ACCESS PULSE",
   "short_name": "ACCESS PULSE",
-  "description": "Zugänglichkeit von Orten in der Bodenseeregion entdecken.",
+  "description": "A worldwide inclusive personal assistant for everyday life, accessibility and informed choices.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
