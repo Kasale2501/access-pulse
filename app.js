@@ -496,17 +496,23 @@ window.addEventListener("pagehide",()=>{assistantActive=false;if(speechRecogniti
  });
 })();
 
-/* Startpunkte für Android-PWA-App-Verknüpfungen. Mikrofon bleibt zustimmungspflichtig. */
+/* Startpunkte für Android-PWA-App-Verknüpfungen.
+   Die Mikrofonaktivierung bleibt immer eine bewusste Nutzerhandlung. */
 (function handleLaunchMode(){
  const params=new URLSearchParams(location.search);
  const mode=params.get("mode");
- if(!mode)return;
+ let voiceFirst=false,readAloud=false;
+ try{
+  voiceFirst=localStorage.getItem("access-pulse-pref-voice-first")==="true";
+  readAloud=localStorage.getItem("access-pulse-pref-read-aloud")==="true";
+ }catch(_){}
+ if(!mode&&!voiceFirst&&!readAloud)return;
  window.addEventListener("load",()=>{
-  let voiceFirst=false,readAloud=false;
-  try{
-   voiceFirst=localStorage.getItem("access-pulse-pref-voice-first")==="true";
-   readAloud=localStorage.getItem("access-pulse-pref-read-aloud")==="true";
-  }catch(_){}
+  if(mode==="settings"){
+   const settings=document.getElementById("support-settings");
+   if(settings){settings.open=true;settings.scrollIntoView({behavior:"smooth",block:"center"});}
+   return;
+  }
   if(mode==="voice"||(!mode&&voiceFirst)){
    const button=document.getElementById("voice-start");
    const panel=document.querySelector(".voice-panel");
@@ -514,19 +520,15 @@ window.addEventListener("pagehide",()=>{assistantActive=false;if(speechRecogniti
    if(button) button.focus({preventScroll:true});
    const status=document.getElementById("voice-status");
    if(status) status.textContent="Sprachbedienung bereit. Tippe auf „Mit mir sprechen“, um das Mikrofon zu aktivieren. Es wird nicht automatisch eingeschaltet.";
-  }else if(mode==="settings"){
-   const settings=document.getElementById("support-settings");
-   if(settings){settings.open=true;settings.scrollIntoView({behavior:"smooth",block:"center"});}
+   return;
   }
-  }else if(!mode&&readAloud){
+  if(!mode&&readAloud){
    const readButton=document.getElementById("read-page");
    const panel=document.querySelector(".voice-panel");
    if(panel) panel.scrollIntoView({behavior:"smooth",block:"center"});
-   if(readButton){
-    readButton.focus({preventScroll:true});
-    const status=document.getElementById("voice-status");
-    if(status) status.textContent="Vorlesen ist deine bevorzugte Einstellung. Tippe auf „Aktuelle Seite vorlesen“, wenn ich beginnen soll.";
-   }
+   if(readButton) readButton.focus({preventScroll:true});
+   const status=document.getElementById("voice-status");
+   if(status) status.textContent="Vorlesen ist deine bevorzugte Einstellung. Tippe auf „Aktuelle Seite vorlesen“, wenn ich beginnen soll.";
   }
  },{once:true});
 })();
