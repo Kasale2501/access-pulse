@@ -1,4 +1,4 @@
-const CACHE = "access-pulse-v9";
+const CACHE = "access-pulse-v10";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -6,7 +6,8 @@ const APP_FILES = [
   "./app.js",
   "./i18n.js",
   "./manifest.webmanifest",
-  "./assets/icon.svg"
+  "./assets/icon.svg",
+  "./assets/access-pulse-logo.svg"
 ];
 
 self.addEventListener("install", event => {
