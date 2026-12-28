@@ -140,3 +140,10 @@ body.ap-large-controls .voice-actions .secondary-button{padding:14px 16px}
 body.ap-reduced-motion *,body.ap-reduced-motion *:before,body.ap-reduced-motion *:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 .voice-panel.voice-ready{outline:2px solid #73e1e7;outline-offset:3px}
 @media(min-width:700px){.personal-settings{max-width:660px}}
+
+/* Startpräferenzen: Fokus sichtbar und ohne automatischen Mikrofonstart. */
+.voice-panel.voice-ready{border:2px solid #39b9d1;box-shadow:0 0 0 3px #39b9d122}
+#read-page[aria-pressed="true"]{outline:2px solid #1687c5;outline-offset:2px}
+body.ap-large-controls .personal-settings summary{font-size:15px;min-height:52px}
+body.ap-large-controls .preference-list label{font-size:14px;min-height:50px}
+body.ap-large-controls .preference-list input{width:25px;height:25px}
