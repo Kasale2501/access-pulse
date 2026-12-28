@@ -1,13 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
-<title id="title">ACCESS PULSE – Symbol</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="title desc">
+<title id="title">ACCESS PULSE – Inklusion weltweit</title>
+<desc id="desc">Abstrakte menschliche Figur in einem offenen, farbigen Kreis mit kleinem Globus.</desc>
 <defs>
- <linearGradient id="g" x1="15" y1="12" x2="112" y2="116" gradientUnits="userSpaceOnUse"><stop stop-color="#1685e8"/><stop offset=".52" stop-color="#16b8c2"/><stop offset="1" stop-color="#7654d9"/></linearGradient>
- <linearGradient id="p" x1="30" y1="16" x2="100" y2="110" gradientUnits="userSpaceOnUse"><stop stop-color="#28c4cf"/><stop offset="1" stop-color="#2363c8"/></linearGradient>
+ <linearGradient id="ring" x1="20" y1="18" x2="142" y2="144" gradientUnits="userSpaceOnUse"><stop stop-color="#ffad32"/><stop offset=".27" stop-color="#ed4f91"/><stop offset=".53" stop-color="#7547dc"/><stop offset=".76" stop-color="#08b7d0"/><stop offset="1" stop-color="#12a978"/></linearGradient>
+ <linearGradient id="human" x1="43" y1="42" x2="116" y2="132" gradientUnits="userSpaceOnUse"><stop stop-color="#12b9d0"/><stop offset=".55" stop-color="#0878d5"/><stop offset="1" stop-color="#173d83"/></linearGradient>
+ <linearGradient id="earth" x1="103" y1="7" x2="148" y2="52" gradientUnits="userSpaceOnUse"><stop stop-color="#1b9edb"/><stop offset="1" stop-color="#173e82"/></linearGradient>
 </defs>
-<circle cx="64" cy="64" r="57" fill="#f3f8ff" stroke="url(#g)" stroke-width="5"/>
-<path d="M22 49c7-21 25-35 45-36M106 49c-6-21-24-35-44-36" fill="none" stroke="url(#g)" stroke-width="7" stroke-linecap="round"/>
-<circle cx="64" cy="43" r="12" fill="#173d78"/>
-<path d="M30 88c7-19 20-29 34-29s27 10 34 29" fill="none" stroke="url(#p)" stroke-width="10" stroke-linecap="round"/>
-<path d="M64 110c-17-12-25-20-25-29 0-7 5-12 12-12 5 0 10 3 13 8 3-5 8-8 13-8 7 0 12 5 12 12 0 9-8 17-25 29Z" fill="#fff" stroke="url(#g)" stroke-width="5" stroke-linejoin="round"/>
-<path d="M14 65h15l8-12 10 25 10-17h11l7 10 7-6h31" fill="none" stroke="#1685e8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
+<circle cx="80" cy="82" r="67" fill="#f7fbff"/>
+<path d="M37 29A66 66 0 0 1 124 25" fill="none" stroke="url(#ring)" stroke-width="9" stroke-linecap="round"/>
+<path d="M133 42a66 66 0 0 1-17 91" fill="none" stroke="url(#ring)" stroke-width="9" stroke-linecap="round"/>
+<path d="M105 139a66 66 0 0 1-77-36" fill="none" stroke="url(#ring)" stroke-width="9" stroke-linecap="round"/>
+<path d="M20 88a66 66 0 0 1 5-38" fill="none" stroke="url(#ring)" stroke-width="9" stroke-linecap="round"/>
+<circle cx="72" cy="49" r="12" fill="#173f83"/>
+<path d="M69 66c-12 8-24 13-38 13l-8-8-6 7 11 15c2 3 6 4 10 3l28-8-11 38c-2 7 3 13 10 13h8l14-42 17 21c4 5 10 6 15 2l9-8-7-7-10 5-22-31c-5-8-12-13-20-13Z" fill="url(#human)"/>
+<path d="M49 73 28 57l-7 6 17 23M88 72l23-14 6 8-22 23" fill="none" stroke="#173f83" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="126" cy="30" r="21" fill="url(#earth)" stroke="#fff" stroke-width="3"/>
+<path d="M116 15c5 3 5 7 3 10l5 4-2 7 7 4 5-6 5-1M108 29l8 1 3 6-5 5 1 8M127 9l-2 7 5 4 6-2" fill="none" stroke="#d9f5ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
