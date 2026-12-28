@@ -5,7 +5,6 @@ import assert from "node:assert/strict";
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const html = read("../index.html");
 const i18n = read("../i18n.js");
-const app = read("../app.js");
 const serviceWorker = read("../service-worker.js");
 const manifest = JSON.parse(read("../manifest.webmanifest"));
 
@@ -15,9 +14,9 @@ for (const file of ["app.js", "i18n.js", "service-worker.js"]) {
 }
 
 // Every language offered in the UI must have a matching translation dictionary.
-const selector = html.match(/<select id="language-select"[\\s\\S]*?<\\/select>/)?.[0] ?? "";
+const selector = html.match(/<select id="language-select"[\s\S]*?<\/select>/)?.[0] ?? "";
 const offered = [...selector.matchAll(/<option value="([a-z]{2})"/g)].map((match) => match[1]);
-const dictionaries = [...i18n.matchAll(/^\\s{4}([a-z]{2}):\\s*\\{/gm)].map((match) => match[1]);
+const dictionaries = [...i18n.matchAll(/^\s{4}([a-z]{2}):\s*\{/gm)].map((match) => match[1]);
 assert.equal(offered.length, 11, "Expected 11 selectable languages");
 assert.deepEqual([...offered].sort(), [...dictionaries].sort(), "Language selector and dictionaries must match");
 
@@ -31,7 +30,7 @@ for (const key of keys) {
 }
 
 // Duplicate IDs break labels, controls and navigation.
-const ids = [...html.matchAll(/\\bid="([^"]+)"/g)].map((match) => match[1]);
+const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
 const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
 assert.deepEqual([...new Set(duplicates)], [], "Duplicate HTML IDs found");
 
