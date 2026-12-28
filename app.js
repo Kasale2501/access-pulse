@@ -1,6 +1,8 @@
 const SUPABASE_URL = "https://xkvvypgmplucaabiyujg.supabase.co";
 const SUPABASE_KEY = "sb_publishable_P5L8KSpzzi-SRrRyFDWW7w_s1IHmZKL";
 const $ = s => document.querySelector(s);
+// Globaler Zustand der Sprachbedienung wird früh initialisiert.
+let assistantActive = false;
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 let places = [{
@@ -347,7 +349,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http"))
 
 // Dialogfähige Sprachbedienung: Mikrofon nur nach bewusster Aktivierung.
 const voiceStatus=$("#voice-status"), voiceStartButton=$("#voice-start");
-let speechRecognition=null, isListening=false, assistantActive=false, listeningPaused=false, lastSpokenText="", lastSearchResults=[];
+let speechRecognition=null, isListening=false, listeningPaused=false, lastSpokenText="", lastSearchResults=[];
 function setVoiceStatus(t){if(voiceStatus)voiceStatus.textContent=t;}
 function speechLocale(){const code=document.getElementById("language-select")?.value||"de";return ({de:"de-DE",en:"en-US",es:"es-ES",fr:"fr-FR",pt:"pt-PT",zh:"zh-CN",ar:"ar-SA",hi:"hi-IN",tr:"tr-TR",ja:"ja-JP",ru:"ru-RU"})[code]||"de-DE";}
 function speakText(t,keep=assistantActive){
