@@ -375,7 +375,7 @@ function readCurrentPage(){
  const p=currentProfile();
  if(p){speakText([p.name+". "+p.city+". Informationsqualität: "+p.quality+".",p.description,...p.items.map(itemText),"Die Angaben sind nicht automatisch unabhängig vor Ort bestätigt."].join(" "));return;}
  if(!$("#report-form-section").hidden){speakText("Du bist im Formular zum Melden eines Hinweises. Ich sende nichts automatisch ab. Zum Absenden musst du die Schaltfläche bewusst betätigen.");return;}
- speakText("ACCESS PULSE. Eine Plattform für alle Menschen. Suche Orte in der Bodenseeregion, öffne Ortsprofile und frage mich nach Zugänglichkeit, Anreise, Toiletten oder Informationsqualität.");
+ speakText("ACCESS PULSE. Eine Plattform für alle Menschen. Suche nach verfügbaren Orten weltweit, öffne Ortsprofile und frage mich nach Zugänglichkeit, Anreise, Toiletten oder Informationsqualität.");
 }
 function answerProfile(p,q){
  const aliases=[
@@ -430,17 +430,32 @@ function runVoiceCommand(raw){
 function listenForNextTurn(){
  if(!assistantActive||listeningPaused||isListening||("speechSynthesis"in window&&window.speechSynthesis.speaking))return;
  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!window.isSecureContext){assistantActive=false;voiceStartButton.textContent="Sprachassistent starten";setVoiceStatus("Mikrofonzugriff benötigt eine sichere HTTPS-Verbindung.");return;}
  if(!R){assistantActive=false;voiceStartButton.textContent="Sprachassistent starten";setVoiceStatus("Dieser Browser unterstützt keine Spracheingabe. Vorlesen bleibt verfügbar.");return;}
  try{
   speechRecognition=new R();speechRecognition.lang="de-DE";speechRecognition.interimResults=false;speechRecognition.maxAlternatives=1;speechRecognition.continuous=false;
-  speechRecognition.onstart=()=>{isListening=true;setVoiceStatus("Ich höre zu. Stelle deine Frage oder sage einen Befehl.");};
+  speechRecognition.onstart=()=>{isListening=true;setVoiceStatus("Mikrofon aktiv. Ich höre zu. Stelle deine Frage oder sage einen Befehl.");};
   speechRecognition.onresult=e=>{const t=e.results[e.results.length-1][0].transcript;setVoiceStatus("Erkannt: "+t);runVoiceCommand(t);};
-  speechRecognition.onerror=e=>{const m={"not-allowed":"Mikrofonzugriff nicht erlaubt. Du kannst ihn in den Browser-Einstellungen freigeben.","service-not-allowed":"Der Sprachdienst ist nicht verfügbar.","no-speech":"Ich habe nichts gehört. Ich versuche erneut zuzuhören.","network":"Der Sprachdienst benötigt möglicherweise eine Netzwerkverbindung.","audio-capture":"Es wurde kein verwendbares Mikrofon gefunden."};setVoiceStatus(m[e.error]||"Die Spracheingabe hat nicht funktioniert.");if(e.error==="not-allowed"||e.error==="service-not-allowed"){assistantActive=false;voiceStartButton.textContent="Sprachassistent starten";}};
-  speechRecognition.onend=()=>{isListening=false;if(assistantActive&&!listeningPaused&&!window.speechSynthesis.speaking)window.setTimeout(listenForNextTurn,400);};
+  speechRecognition.onerror=e=>{
+   const m={"not-allowed":"Mikrofonzugriff nicht erlaubt. Prüfe die Website-Berechtigung in Chrome.","service-not-allowed":"Der Sprachdienst ist nicht verfügbar.","no-speech":"Ich habe nichts gehört. Ich starte einen neuen Hörversuch.","network":"Die Spracherkennung hat ein Netzwerkproblem. Prüfe die Verbindung und starte sie erneut.","audio-capture":"Es wurde kein verwendbares Mikrofon gefunden.","language-not-supported":"Die gewählte Sprache wird nicht unterstützt."};
+   setVoiceStatus(m[e.error]||("Spracheingabe fehlgeschlagen: "+e.error));
+   if(["not-allowed","service-not-allowed","audio-capture","language-not-supported","network"].includes(e.error)){assistantActive=false;voiceStartButton.textContent="Sprachassistent starten";}
+  };
+  speechRecognition.onend=()=>{isListening=false;if(assistantActive&&!listeningPaused&&!(window.speechSynthesis&&window.speechSynthesis.speaking))window.setTimeout(listenForNextTurn,700);};
+  setVoiceStatus("Mikrofon wird aktiviert …");
   speechRecognition.start();
- }catch(_){isListening=false;setVoiceStatus("Sprachsteuerung konnte nicht gestartet werden. Prüfe die Mikrofonberechtigung.");}
+ }catch(error){isListening=false;setVoiceStatus("Sprachsteuerung konnte nicht gestartet werden ("+(error.name||"Fehler")+"). Prüfe HTTPS und die Mikrofonberechtigung.");}
 }
-function startVoice(){if(assistantActive){if(!listeningPaused){listeningPaused=true;voiceStartButton.textContent="Zuhören fortsetzen";if(isListening&&speechRecognition){try{speechRecognition.stop();}catch(_){}}setVoiceStatus("Zuhören pausiert. Die Sprachausgabe kann weiter genutzt werden.");}else{listeningPaused=false;voiceStartButton.textContent="Zuhören pausieren";listenForNextTurn();}return;}assistantActive=true;listeningPaused=false;voiceStartButton.textContent="Zuhören pausieren";speakText("Hallo. Ich bin der ACCESS PULSE Sprachassistent. Du kannst mir Fragen zu Orten und Zugänglichkeitsinformationen stellen. Das Mikrofon ist jetzt aktiv. Sage Hilfe für Beispiele.");}
+function startVoice(){
+ if(assistantActive){
+  if(!listeningPaused){listeningPaused=true;voiceStartButton.textContent="Zuhören fortsetzen";if(isListening&&speechRecognition){try{speechRecognition.stop();}catch(_){}}setVoiceStatus("Zuhören pausiert. Die Sprachausgabe kann weiter genutzt werden.");}
+  else{listeningPaused=false;voiceStartButton.textContent="Zuhören pausieren";listenForNextTurn();}
+  return;
+ }
+ assistantActive=true;listeningPaused=false;voiceStartButton.textContent="Zuhören pausieren";
+ // Start recognition directly inside the user's tap; do not depend on speech-synthesis onend.
+ listenForNextTurn();
+}
 voiceStartButton.addEventListener("click",startVoice);
 $("#read-page").addEventListener("click",readCurrentPage);
 $("#voice-pause").addEventListener("click",pauseVoice);
