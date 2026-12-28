@@ -354,7 +354,7 @@ function speakText(t,keep=assistantActive){
   if(!("speechSynthesis" in window)){setVoiceStatus("Audioausgabe wird nicht unterstützt.");return;}
   window.speechSynthesis.cancel();
   if(speechRecognition&&isListening){try{speechRecognition.abort();}catch(_){} isListening=false;}
-  const u=new SpeechSynthesisUtterance(msg);u.lang="de-DE";u.rate=.94;u.pitch=1;
+  const u=new SpeechSynthesisUtterance(msg);u.lang=(document.getElementById("language-select")?.value||"de")+"-"+((document.getElementById("language-select")?.value||"de")==="en"?"US":(document.getElementById("language-select")?.value||"de")==="zh"?"CN":(document.getElementById("language-select")?.value||"de")==="pt"?"PT":(document.getElementById("language-select")?.value||"de")==="ar"?"SA":"DE");u.rate=.94;u.pitch=1;
   u.onstart=()=>setVoiceStatus(msg);
   u.onend=()=>{if(keep&&assistantActive)listenForNextTurn();};
   window.speechSynthesis.speak(u);
@@ -433,7 +433,7 @@ function listenForNextTurn(){
  if(!window.isSecureContext){assistantActive=false;voiceStartButton.textContent="Sprachassistent starten";setVoiceStatus("Mikrofonzugriff benötigt eine sichere HTTPS-Verbindung.");return;}
  if(!R){assistantActive=false;voiceStartButton.textContent="Sprachassistent starten";setVoiceStatus("Dieser Browser unterstützt keine Spracheingabe. Vorlesen bleibt verfügbar.");return;}
  try{
-  speechRecognition=new R();speechRecognition.lang="de-DE";speechRecognition.interimResults=false;speechRecognition.maxAlternatives=1;speechRecognition.continuous=false;
+  speechRecognition=new R();speechRecognition.lang=document.getElementById("language-select")?.value||"de-DE";speechRecognition.interimResults=false;speechRecognition.maxAlternatives=1;speechRecognition.continuous=false;
   speechRecognition.onstart=()=>{isListening=true;setVoiceStatus("Mikrofon aktiv. Ich höre zu. Stelle deine Frage oder sage einen Befehl.");};
   speechRecognition.onresult=e=>{const t=e.results[e.results.length-1][0].transcript;setVoiceStatus("Erkannt: "+t);runVoiceCommand(t);};
   speechRecognition.onerror=e=>{
@@ -446,15 +446,38 @@ function listenForNextTurn(){
   speechRecognition.start();
  }catch(error){isListening=false;setVoiceStatus("Sprachsteuerung konnte nicht gestartet werden ("+(error.name||"Fehler")+"). Prüfe HTTPS und die Mikrofonberechtigung.");}
 }
-function startVoice(){
+async function startVoice(){
  if(assistantActive){
   if(!listeningPaused){listeningPaused=true;voiceStartButton.textContent="Zuhören fortsetzen";if(isListening&&speechRecognition){try{speechRecognition.stop();}catch(_){}}setVoiceStatus("Zuhören pausiert. Die Sprachausgabe kann weiter genutzt werden.");}
   else{listeningPaused=false;voiceStartButton.textContent="Zuhören pausieren";listenForNextTurn();}
   return;
  }
- assistantActive=true;listeningPaused=false;voiceStartButton.textContent="Zuhören pausieren";
- // Start recognition directly inside the user's tap; do not depend on speech-synthesis onend.
- listenForNextTurn();
+ if(!window.isSecureContext){setVoiceStatus("Mikrofonzugriff benötigt HTTPS. Öffne ACCESS PULSE über die sichere https://-Adresse.");return;}
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Recognition){setVoiceStatus("Dein Browser stellt keine Spracheingabe bereit. Bitte nutze die aktuelle Google-Chrome-Version. Vorlesen kann weiterhin funktionieren.");return;}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+  assistantActive=true;listeningPaused=false;voiceStartButton.textContent="Zuhören pausieren";
+  setVoiceStatus("Bitte bestätige den Mikrofonzugriff, falls Chrome danach fragt.");
+  listenForNextTurn();return;
+ }
+ voiceStartButton.disabled=true;
+ setVoiceStatus("Mikrofonberechtigung wird geprüft …");
+ try{
+  // Der explizite Berechtigungsdialog macht auf Android klar, dass der Button reagiert.
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  stream.getTracks().forEach(track=>track.stop());
+  assistantActive=true;listeningPaused=false;voiceStartButton.textContent="Zuhören pausieren";
+  setVoiceStatus("Mikrofon freigegeben. Ich starte die Spracherkennung …");
+  listenForNextTurn();
+ }catch(error){
+  const messages={
+   "NotAllowedError":"Mikrofonzugriff wurde verweigert. Erlaube Chrome den Mikrofonzugriff in den Android-App-Einstellungen und erlaube anschließend auch dieser Website das Mikrofon.",
+   "NotFoundError":"Es wurde kein Mikrofon gefunden. Prüfe, ob ein Mikrofon angeschlossen und verfügbar ist.",
+   "NotReadableError":"Das Mikrofon wird gerade von einer anderen App verwendet. Schließe diese App und versuche es erneut.",
+   "SecurityError":"Der Mikrofonzugriff wurde aus Sicherheitsgründen blockiert. Öffne die App über HTTPS."
+  };
+  setVoiceStatus(messages[error.name]||("Mikrofon konnte nicht aktiviert werden ("+(error.name||"Fehler")+"). Prüfe die Chrome-Berechtigungen und versuche es erneut."));
+ }finally{voiceStartButton.disabled=false;}
 }
 voiceStartButton.addEventListener("click",startVoice);
 $("#read-page").addEventListener("click",readCurrentPage);
