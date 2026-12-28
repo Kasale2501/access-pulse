@@ -147,3 +147,9 @@ body.ap-reduced-motion *,body.ap-reduced-motion *:before,body.ap-reduced-motion 
 body.ap-large-controls .personal-settings summary{font-size:15px;min-height:52px}
 body.ap-large-controls .preference-list label{font-size:14px;min-height:50px}
 body.ap-large-controls .preference-list input{width:25px;height:25px}
+
+/* RTL support for right-to-left languages such as Arabic. */
+html[dir="rtl"] body{text-align:right}
+html[dir="rtl"] .preference-list label{flex-direction:row-reverse;justify-content:flex-end}
+html[dir="rtl"] .preference-list small{margin:-6px 31px 5px 0}
+html[dir="rtl"] .hero-brand-lockup{direction:rtl}
