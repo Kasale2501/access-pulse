@@ -2,7 +2,7 @@
 (() => {
   const translations = {
     de: {
-      languageLabel:"Sprache", pilotTag:"PILOT · BODENSEE",
+      languageLabel:"Sprache", pilotTag:"PILOT · BODENSEE", languageCoverage:"Die Sprachwahl übersetzt derzeit Teile der Oberfläche. Sprachsteuerung und Ortsinhalte sind noch nicht in allen Sprachen verfügbar.",
       heroCopy:"Entdecke Informationen und Unterstützung für deinen Alltag. Der Bodensee ist unser erstes Pilotgebiet – ACCESS PULSE ist für Menschen weltweit gedacht.",
       discoverPlaces:"Orte entdecken →", findPlaces:"Orte finden",
       searchPlaceholder:"Ort, Stadt oder Einrichtung suchen",
@@ -14,7 +14,7 @@
       navStart:"Start", navPlaces:"Orte", navTrust:"Vertrauen", navReport:"Melden"
     },
     en: {
-      languageLabel:"Language", pilotTag:"PILOT · LAKE CONSTANCE",
+      languageLabel:"Language", pilotTag:"PILOT · LAKE CONSTANCE", languageCoverage:"The language selector currently translates parts of the interface. Voice control and place content are not yet available in every language.",
       heroCopy:"Discover information and support for everyday life. Lake Constance is our first pilot region – ACCESS PULSE is designed for people worldwide.",
       discoverPlaces:"Explore places →", findPlaces:"Find places",
       searchPlaceholder:"Search for a place, city or facility",
@@ -26,7 +26,7 @@
       navStart:"Home", navPlaces:"Places", navTrust:"Trust", navReport:"Report"
     },
     ja: {
-      languageLabel:"言語", pilotTag:"パイロット地域 · ボーデン湖",
+      languageLabel:"言語", pilotTag:"パイロット地域 · ボーデン湖", languageCoverage:"現在、言語選択で翻訳されるのは画面の一部です。音声操作と場所の情報は、まだすべての言語に対応していません。",
       heroCopy:"日常生活に役立つ情報とサポートを見つけましょう。ボーデン湖地域は最初の実証地域です。ACCESS PULSEは世界中の人々のためのプラットフォームを目指しています。",
       discoverPlaces:"場所を探す →", findPlaces:"場所を探す",
       searchPlaceholder:"場所、都市、施設を検索",
@@ -38,7 +38,7 @@
       navStart:"ホーム", navPlaces:"場所", navTrust:"信頼性", navReport:"報告"
     },
     ru: {
-      languageLabel:"Язык", pilotTag:"ПИЛОТНЫЙ РЕГИОН · БОДЕНСКОЕ ОЗЕРО",
+      languageLabel:"Язык", pilotTag:"ПИЛОТНЫЙ РЕГИОН · БОДЕНСКОЕ ОЗЕРО", languageCoverage:"Сейчас выбор языка переводит только часть интерфейса. Голосовое управление и сведения о местах пока доступны не на всех языках.",
       heroCopy:"Находите полезную информацию и поддержку для повседневной жизни. Боденский регион — наш первый пилотный проект. ACCESS PULSE создаётся для людей во всём мире.",
       discoverPlaces:"Найти места →", findPlaces:"Поиск мест",
       searchPlaceholder:"Поиск места, города или учреждения",
