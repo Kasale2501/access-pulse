@@ -474,7 +474,11 @@ window.addEventListener("pagehide",()=>{assistantActive=false;if(speechRecogniti
    const panel=document.querySelector(".voice-panel");
    if(panel) panel.classList.toggle("voice-ready",value);
    if(value && typeof setVoiceStatus==="function")
-    setVoiceStatus("Dein Sprachmodus ist vorbereitet. Tippe auf „Mit mir sprechen“, um das Mikrofon bewusst zu aktivieren.");
+    setVoiceStatus("Deine Startpräferenz ist gespeichert. Beim Öffnen springt ACCESS PULSE zum Sprachassistenten. Das Mikrofon bleibt aus, bis du es aktivierst.");
+  }
+  if(id==="read-aloud"){
+   const readButton=document.getElementById("read-page");
+   if(readButton) readButton.setAttribute("aria-pressed",String(value));
   }
  }
  ids.forEach(id=>{
@@ -498,18 +502,31 @@ window.addEventListener("pagehide",()=>{assistantActive=false;if(speechRecogniti
  const mode=params.get("mode");
  if(!mode)return;
  window.addEventListener("load",()=>{
-  if(mode==="voice"){
+  let voiceFirst=false,readAloud=false;
+  try{
+   voiceFirst=localStorage.getItem("access-pulse-pref-voice-first")==="true";
+   readAloud=localStorage.getItem("access-pulse-pref-read-aloud")==="true";
+  }catch(_){}
+  if(mode==="voice"||(!mode&&voiceFirst)){
    const button=document.getElementById("voice-start");
    const panel=document.querySelector(".voice-panel");
    if(panel) panel.scrollIntoView({behavior:"smooth",block:"center"});
-   if(button){
-    button.focus({preventScroll:true});
-    const status=document.getElementById("voice-status");
-    if(status) status.textContent="Sprachbedienung bereit. Tippe auf „Mit mir sprechen“, um das Mikrofon zu aktivieren.";
-   }
+   if(button) button.focus({preventScroll:true});
+   const status=document.getElementById("voice-status");
+   if(status) status.textContent="Sprachbedienung bereit. Tippe auf „Mit mir sprechen“, um das Mikrofon zu aktivieren. Es wird nicht automatisch eingeschaltet.";
   }else if(mode==="settings"){
    const settings=document.getElementById("support-settings");
    if(settings){settings.open=true;settings.scrollIntoView({behavior:"smooth",block:"center"});}
+  }
+  }else if(!mode&&readAloud){
+   const readButton=document.getElementById("read-page");
+   const panel=document.querySelector(".voice-panel");
+   if(panel) panel.scrollIntoView({behavior:"smooth",block:"center"});
+   if(readButton){
+    readButton.focus({preventScroll:true});
+    const status=document.getElementById("voice-status");
+    if(status) status.textContent="Vorlesen ist deine bevorzugte Einstellung. Tippe auf „Aktuelle Seite vorlesen“, wenn ich beginnen soll.";
+   }
   }
  },{once:true});
 })();
