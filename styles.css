@@ -74,3 +74,5 @@
 
 /* Sprachassistent: gut erkennbare Fokusführung. */
 .voice-actions{display:flex;flex-wrap:wrap;gap:8px}.voice-actions button:focus-visible{outline:3px solid #244f3d;outline-offset:3px}#voice-status{min-height:1.5em}
+
+.language-control{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted);font-weight:600}.language-control select{max-width:92px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);padding:7px 5px;font:600 10px "DM Sans"}@media(max-width:420px){.topbar{padding:0 10px;gap:6px}.language-control{gap:3px}.language-control select{max-width:82px}.region-tag{padding:7px 6px;font-size:8px}}
