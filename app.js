@@ -491,3 +491,25 @@ window.addEventListener("pagehide",()=>{assistantActive=false;if(speechRecogniti
   }
  });
 })();
+
+/* Startpunkte für Android-PWA-App-Verknüpfungen. Mikrofon bleibt zustimmungspflichtig. */
+(function handleLaunchMode(){
+ const params=new URLSearchParams(location.search);
+ const mode=params.get("mode");
+ if(!mode)return;
+ window.addEventListener("load",()=>{
+  if(mode==="voice"){
+   const button=document.getElementById("voice-start");
+   const panel=document.querySelector(".voice-panel");
+   if(panel) panel.scrollIntoView({behavior:"smooth",block:"center"});
+   if(button){
+    button.focus({preventScroll:true});
+    const status=document.getElementById("voice-status");
+    if(status) status.textContent="Sprachbedienung bereit. Tippe auf „Mit mir sprechen“, um das Mikrofon zu aktivieren.";
+   }
+  }else if(mode==="settings"){
+   const settings=document.getElementById("support-settings");
+   if(settings){settings.open=true;settings.scrollIntoView({behavior:"smooth",block:"center"});}
+  }
+ },{once:true});
+})();
