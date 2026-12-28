@@ -3,26 +3,47 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#123c3a">
+  <meta name="theme-color" content="#eef5ff">
   <meta name="description" content="ACCESS PULSE – A worldwide inclusive personal assistant for everyday life.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
-  <title>ACCESS PULSE – Orte zugänglich machen</title>
+  <title>ACCESS PULSE – Dein persönlicher Assistent</title>
 </head>
 <body>
   <a class="skip-link" href="#app">Zum Inhalt springen</a>
   <header class="topbar">
     <a class="brand" href="#start" aria-label="ACCESS PULSE Startseite">
-      <span class="brand-mark" aria-hidden="true">A</span>
+      <img class="brand-logo" src="assets/access-pulse-logo.svg" alt="" aria-hidden="true">
       <span>ACCESS <b>PULSE</b></span>
     </a>
-    <label class="language-control"><span data-i18n="languageLabel">Sprache</span><select id="language-select" aria-label="Sprache auswählen"><option value="de">Deutsch</option><option value="en">English</option><option value="ja">日本語</option><option value="ru">Русский</option></select></label><span class="region-tag" data-i18n="pilotTag">PILOT · BODENSEE</span>
+    <label class="language-control"><span data-i18n="languageLabel">Sprache</span><select id="language-select" aria-label="Sprache auswählen"><option value="de">Deutsch</option><option value="en">English</option><option value="ja">日本語</option><option value="ru">Русский</option></select></label>
   </header>
 
-  <section class="voice-panel" aria-label="Sprachbedienung">
+
+
+  <main id="app" tabindex="-1">
+    <section class="hero" id="start">
+      <div class="hero-brand-lockup">
+        <img src="assets/access-pulse-logo.svg" alt="" aria-hidden="true">
+        <div><p class="hero-brand-name">ACCESS <strong>PULSE</strong></p><p class="hero-brand-tagline" data-i18n="brandTagline">Inklusion. Für alle Menschen. Überall.</p></div>
+      </div>
+      <div class="eyebrow"><span class="pulse-dot"></span><span data-i18n="heroEyebrow">DEIN PERSÖNLICHER ASSISTENT</span></div>
+      <h1 data-i18n="heroHeading">Wobei kann ich<br><em>dir helfen?</em></h1>
+      <p class="hero-copy" data-i18n="heroCopy">Du musst nicht erst einen Ort auswählen. Sag mir, was du vorhast oder wobei du Unterstützung möchtest. ACCESS PULSE soll Menschen weltweit im Alltag begleiten.</p>
+      <div class="hero-main-actions">
+        <button class="primary-button" id="voice-start" type="button"><span aria-hidden="true">🎙</span><span data-i18n="voiceStart">Mit mir sprechen</span></button>
+        <a class="hero-secondary-link" href="#orte" data-i18n="explorePilot">Pilotprojekt ansehen</a>
+      </div>
+      <div class="hero-note" data-i18n="heroPromise">Eine Plattform. Alle Menschen. Gleiche Möglichkeiten.</div>
+      <div class="assistant-shortcuts" aria-label="Schnelleinstiege">
+        <a class="assistant-shortcut" href="#orte"><span aria-hidden="true">⌕</span><strong data-i18n="shortcutFind">Etwas finden</strong><small data-i18n="shortcutFindHint">Orte und Angebote im Pilotprojekt</small></a>
+        <a class="assistant-shortcut" href="#vertrauen"><span aria-hidden="true">✓</span><strong data-i18n="shortcutUnderstand">Informationen verstehen</strong><small data-i18n="shortcutUnderstandHint">Quellen und Prüfstand erkennen</small></a>
+        <button class="assistant-shortcut" id="open-report" type="button"><span aria-hidden="true">＋</span><strong data-i18n="shortcutImprove">Etwas verbessern</strong><small data-i18n="shortcutImproveHint">Einen Hinweis weitergeben</small></button>
+      </div>
+        <section class="voice-panel" aria-label="Sprachbedienung">
     <div class="voice-actions">
-      <button id="voice-start" class="secondary-button" type="button">Sprachassistent starten</button>
+      
       <button id="read-page" class="secondary-button" type="button">Aktuelle Seite vorlesen</button>
       <button id="voice-pause" class="secondary-button" type="button">Vorlesen pausieren</button>
       <button id="voice-resume" class="secondary-button" type="button">Weiter vorlesen</button>
@@ -33,24 +54,17 @@
     <p class="voice-hint">Datenschutz: ACCESS PULSE speichert keine Audioaufnahmen. Je nach Browser und Gerät kann die Spracherkennung über einen externen Sprachdienst verarbeitet werden. Aktiviere sie nur, wenn du damit einverstanden bist.</p>
     <p class="voice-hint">Du kannst Fragen stellen, zum Beispiel: „Suche ein Museum“, „Was gibt es zur Toilette?“, „Welche Angaben sind bestätigt?“, „Lies die Anreise vor“, „Öffne den ersten Ort“, „Wiederhole das“ oder „Zurück“. Das Mikrofon wird nur nach deinem Start aktiviert.</p>
   </section>
-
-  <main id="app" tabindex="-1">
-    <section class="hero" id="start">
-      <div class="eyebrow"><span class="pulse-dot"></span> ZUGÄNGLICHKEIT SICHTBAR MACHEN</div>
-      <h1>Finde Orte,<br><em>die zu dir passen.</em></h1>
-      <p class="hero-copy" data-i18n="heroCopy">Entdecke Informationen und Unterstützung für deinen Alltag. Der Bodensee ist unser erstes Pilotgebiet – ACCESS PULSE ist für Menschen weltweit gedacht.</p>
-      <a class="primary-button" href="#orte" data-i18n="discoverPlaces">Orte entdecken →</a>
-      <div class="hero-note"><span aria-hidden="true">◎</span> Pilotregion Bodenseeregion</div>
+      <p class="pilot-disclaimer" data-i18n="pilotDisclaimer">Hinweis: Der persönliche Alltagsassistent wird Schritt für Schritt aufgebaut. Die aktuell nutzbaren Funktionen sind noch ein technischer Pilot.</p>
     </section>
 
     <section class="search-section" id="orte">
       <div class="section-heading">
-        <div><p class="eyebrow dark">ENTDECKEN</p><h2 data-i18n="findPlaces">Orte finden</h2></div>
+        <div><p class="eyebrow dark" data-i18n="pilotEyebrow">ERSTER TECHNISCHER TEST</p><h2 data-i18n="findPlaces">Pilotprojekt ausprobieren</h2></div>
         <span class="result-count" id="result-count">1 Ort</span>
       </div>
       <label class="searchbox">
         <span aria-hidden="true">⌕</span>
-        <input id="search-input" type="search" aria-label="Orte nach Name, Stadt oder Einrichtung suchen" placeholder="Ort, Stadt oder Einrichtung suchen" data-i18n-placeholder="searchPlaceholder" autocomplete="off">
+        <input id="search-input" type="search" aria-label="Orte nach Name, Stadt oder Einrichtung suchen" placeholder="Im Pilotprojekt suchen" data-i18n-placeholder="searchPlaceholder" autocomplete="off">
         <button id="clear-search" class="clear-search" type="button" aria-label="Suche löschen" hidden>×</button>
       </label>
       <div class="filter-row" role="group" aria-label="Orte nach Kategorie filtern">
@@ -69,12 +83,12 @@
         <p class="eyebrow dark">UNSER ANSPRUCH</p>
         <h2 data-i18n="trustHeading">Informationen mit Einordnung.</h2>
         <p data-i18n="trustCopy">ACCESS PULSE macht sichtbar, woher Angaben stammen, wann sie geprüft wurden und wie verlässlich sie sind.</p>
-        <a href="#profil" class="text-link" id="trust-profile-link">So funktioniert die Kennzeichnung <span aria-hidden="true">→</span></a>
+        <span class="text-link" data-i18n="trustFootnote">Diese Transparenz gilt auch für spätere Angebote und Empfehlungen.</span>
       </div>
     </section>
 
     <section class="report-section" id="melden">
-      <p class="eyebrow">GEMEINSAM VERBESSERN</p>
+      <p class="eyebrow" data-i18n="reportEyebrow">GEMEINSAM VERBESSERN</p>
       <h2 data-i18n="reportHeading">Etwas stimmt nicht?</h2>
       <p data-i18n="reportCopy">Hinweise helfen dabei, Ortsinformationen aktuell und nachvollziehbar zu halten.</p>
       <button class="secondary-button" id="open-report" type="button" data-i18n="reportButton">Information melden ＋</button>
@@ -154,12 +168,12 @@
 
   <nav class="bottom-nav" aria-label="Hauptnavigation">
     <a href="#start" class="nav-item active" data-nav="start"><span aria-hidden="true">⌂</span><small data-i18n="navStart">Start</small></a>
-    <a href="#orte" class="nav-item" data-nav="orte"><span aria-hidden="true">⌕</span><small data-i18n="navPlaces">Orte</small></a>
-    <a href="#vertrauen" class="nav-item" data-nav="vertrauen"><span aria-hidden="true">✓</span><small data-i18n="navTrust">Vertrauen</small></a>
+    <a href="#orte" class="nav-item" data-nav="orte"><span aria-hidden="true">⌕</span><small data-i18n="navPlaces">Pilot</small></a>
+    <a href="#vertrauen" class="nav-item" data-nav="vertrauen"><span aria-hidden="true">✓</span><small data-i18n="navTrust">Transparenz</small></a>
     <a href="#melden" class="nav-item" data-nav="melden"><span aria-hidden="true">＋</span><small data-i18n="navReport">Melden</small></a>
   </nav>
 
-  <footer><span>ACCESS PULSE</span><span>Ein Pilotprojekt für mehr Zugänglichkeit.</span><a class="admin-entry" href="#verwaltung">Interner Zugang</a></footer>
+  <footer><span>ACCESS PULSE</span><span data-i18n="footerLine">Eine Plattform. Alle Menschen. Gleiche Möglichkeiten.</span><a class="admin-entry" href="#verwaltung">Interner Zugang</a></footer>
   <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>
