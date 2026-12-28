@@ -480,7 +480,7 @@ async function startVoice(){
   setVoiceStatus(messages[error.name]||("Mikrofon konnte nicht aktiviert werden ("+(error.name||"Fehler")+"). Prüfe die Chrome-Berechtigungen und versuche es erneut."));
  }finally{voiceStartButton.disabled=false;}
 }
-voiceStartButton.addEventListener("click",startVoice);
+// Start wird über den direkten Inline-Einstieg in index.html ausgelöst.
 $("#read-page").addEventListener("click",readCurrentPage);
 $("#voice-pause").addEventListener("click",pauseVoice);
 $("#voice-resume").addEventListener("click",resumeVoice);
