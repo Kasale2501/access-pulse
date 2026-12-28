@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+<title id="title">ACCESS PULSE – Symbol</title>
+<defs>
+ <linearGradient id="g" x1="15" y1="12" x2="112" y2="116" gradientUnits="userSpaceOnUse"><stop stop-color="#1685e8"/><stop offset=".52" stop-color="#16b8c2"/><stop offset="1" stop-color="#7654d9"/></linearGradient>
+ <linearGradient id="p" x1="30" y1="16" x2="100" y2="110" gradientUnits="userSpaceOnUse"><stop stop-color="#28c4cf"/><stop offset="1" stop-color="#2363c8"/></linearGradient>
+</defs>
+<circle cx="64" cy="64" r="57" fill="#f3f8ff" stroke="url(#g)" stroke-width="5"/>
+<path d="M22 49c7-21 25-35 45-36M106 49c-6-21-24-35-44-36" fill="none" stroke="url(#g)" stroke-width="7" stroke-linecap="round"/>
+<circle cx="64" cy="43" r="12" fill="#173d78"/>
+<path d="M30 88c7-19 20-29 34-29s27 10 34 29" fill="none" stroke="url(#p)" stroke-width="10" stroke-linecap="round"/>
+<path d="M64 110c-17-12-25-20-25-29 0-7 5-12 12-12 5 0 10 3 13 8 3-5 8-8 13-8 7 0 12 5 12 12 0 9-8 17-25 29Z" fill="#fff" stroke="url(#g)" stroke-width="5" stroke-linejoin="round"/>
+<path d="M14 65h15l8-12 10 25 10-17h11l7 10 7-6h31" fill="none" stroke="#1685e8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
+</svg>
