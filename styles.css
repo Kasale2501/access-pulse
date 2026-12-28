@@ -125,3 +125,18 @@ footer{color:#75869b}
 footer span:first-child{color:#1c5487}
 @media(max-width:380px){.assistant-shortcuts{grid-template-columns:1fr}.assistant-shortcut{display:grid;grid-template-columns:25px 1fr;align-items:center}.assistant-shortcut>span{grid-row:span 2}.assistant-shortcut small{grid-column:2}}
 @media(min-width:700px){.hero{padding:38px 42px 32px}.assistant-shortcuts{max-width:660px}.search-section{padding-left:42px;padding-right:42px}}
+
+/* Persönliche Bedienpräferenzen – bewusst unabhängig von Diagnosen. */
+.personal-settings{margin:18px 0 0;padding:14px 15px;border:1px solid #ffffff55;border-radius:15px;background:#ffffffed;color:#17375f;position:relative;z-index:2}
+.personal-settings summary{font-weight:800;font-size:13px;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.personal-settings>p{font-size:11px;line-height:1.55;color:#526984}
+.preference-list{display:grid;gap:8px;margin-top:12px}
+.preference-list label{display:flex;gap:10px;align-items:center;font-size:12px;font-weight:700;min-height:42px}
+.preference-list input{width:21px;height:21px;accent-color:#087ac7;flex:0 0 auto}
+.preference-list small{display:block;margin:-6px 0 5px 31px;font-size:10px;line-height:1.45;color:#62738c}
+.preference-note{font-size:10px;color:#176b78}
+body.ap-large-controls button,body.ap-large-controls .assistant-shortcut,body.ap-large-controls select,body.ap-large-controls input{min-height:52px;font-size:1.08em}
+body.ap-large-controls .voice-actions .secondary-button{padding:14px 16px}
+body.ap-reduced-motion *,body.ap-reduced-motion *:before,body.ap-reduced-motion *:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+.voice-panel.voice-ready{outline:2px solid #73e1e7;outline-offset:3px}
+@media(min-width:700px){.personal-settings{max-width:660px}}
