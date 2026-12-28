@@ -2,52 +2,52 @@
 (() => {
   const translations = {
     de: {
-      languageLabel:"Sprache", pilotTag:"PILOT · BODENSEE", languageCoverage:"Die Sprachwahl übersetzt derzeit Teile der Oberfläche. Sprachsteuerung und Ortsinhalte sind noch nicht in allen Sprachen verfügbar.",
-      heroCopy:"Entdecke Informationen und Unterstützung für deinen Alltag. Der Bodensee ist unser erstes Pilotgebiet – ACCESS PULSE ist für Menschen weltweit gedacht.",
-      discoverPlaces:"Orte entdecken →", findPlaces:"Orte finden",
-      searchPlaceholder:"Ort, Stadt oder Einrichtung suchen",
+      languageLabel:"Sprache", pilotTag:"PILOT · BODENSEE", brandTagline:"Inklusion. Für alle Menschen. Überall.", heroEyebrow:"DEIN PERSÖNLICHER ASSISTENT", heroHeading:"Wobei kann ich\\ndir helfen?", voiceStart:"Mit mir sprechen", explorePilot:"Pilotprojekt ansehen", heroPromise:"Eine Plattform. Alle Menschen. Gleiche Möglichkeiten.", shortcutFind:"Etwas finden", shortcutFindHint:"Orte und Angebote im Pilotprojekt", shortcutUnderstand:"Informationen verstehen", shortcutUnderstandHint:"Quellen und Prüfstand erkennen", shortcutImprove:"Etwas verbessern", shortcutImproveHint:"Einen Hinweis weitergeben", pilotDisclaimer:"Der persönliche Alltagsassistent wird Schritt für Schritt aufgebaut. Die aktuell nutzbaren Funktionen sind noch ein technischer Pilot.", pilotEyebrow:"ERSTER TECHNISCHER TEST", trustFootnote:"Diese Transparenz gilt auch für spätere Angebote und Empfehlungen.", reportEyebrow:"GEMEINSAM VERBESSERN", footerLine:"Eine Plattform. Alle Menschen. Gleiche Möglichkeiten.", languageCoverage:"Die Sprachwahl übersetzt derzeit Teile der Oberfläche. Sprachsteuerung und Ortsinhalte sind noch nicht in allen Sprachen verfügbar.",
+      heroCopy:"Du musst nicht erst einen Ort auswählen. Sag mir, was du vorhast oder wobei du Unterstützung möchtest. ACCESS PULSE soll Menschen weltweit im Alltag begleiten.",
+      discoverPlaces:"Pilotprojekt ansehen →", findPlaces:"Pilotprojekt ausprobieren",
+      searchPlaceholder:"Im Pilotprojekt suchen",
       allPlaces:"Alle Orte", museums:"Museen", leisure:"Freizeit", services:"Services",
       trustHeading:"Informationen mit Einordnung.",
       trustCopy:"ACCESS PULSE macht sichtbar, woher Angaben stammen, wann sie geprüft wurden und wie verlässlich sie sind.",
       reportHeading:"Etwas stimmt nicht?", reportCopy:"Hinweise helfen dabei, Ortsinformationen aktuell und nachvollziehbar zu halten.",
       reportButton:"Information melden ＋", sendReport:"Hinweis senden",
-      navStart:"Start", navPlaces:"Orte", navTrust:"Vertrauen", navReport:"Melden"
+      navStart:"Start", navPlaces:"Pilot", navTrust:"Transparenz", navReport:"Feedback"
     },
     en: {
-      languageLabel:"Language", pilotTag:"PILOT · LAKE CONSTANCE", languageCoverage:"The language selector currently translates parts of the interface. Voice control and place content are not yet available in every language.",
-      heroCopy:"Discover information and support for everyday life. Lake Constance is our first pilot region – ACCESS PULSE is designed for people worldwide.",
-      discoverPlaces:"Explore places →", findPlaces:"Find places",
-      searchPlaceholder:"Search for a place, city or facility",
+      languageLabel:"Language", pilotTag:"PILOT · LAKE CONSTANCE", brandTagline:"Inclusion. For everyone. Everywhere.", heroEyebrow:"YOUR PERSONAL ASSISTANT", heroHeading:"How can I\\nhelp you?", voiceStart:"Talk to me", explorePilot:"Explore the pilot", heroPromise:"One platform. All people. Equal opportunities.", shortcutFind:"Find something", shortcutFindHint:"Places and offers in the pilot", shortcutUnderstand:"Understand information", shortcutUnderstandHint:"See sources and verification", shortcutImprove:"Make something better", shortcutImproveHint:"Send a helpful report", pilotDisclaimer:"The personal everyday assistant is being built step by step. The currently available functions are still a technical pilot.", pilotEyebrow:"FIRST TECHNICAL TEST", trustFootnote:"This transparency will also apply to future services and recommendations.", reportEyebrow:"IMPROVE TOGETHER", footerLine:"One platform. All people. Equal opportunities.", languageCoverage:"The language selector currently translates parts of the interface. Voice control and place content are not yet available in every language.",
+      heroCopy:"You do not need to choose a place first. Tell me what you are planning or where you would like support. ACCESS PULSE aims to support people in everyday life around the world.",
+      discoverPlaces:"Explore the pilot →", findPlaces:"Try the pilot project",
+      searchPlaceholder:"Search within the pilot",
       allPlaces:"All places", museums:"Museums", leisure:"Leisure", services:"Services",
       trustHeading:"Information with context.",
       trustCopy:"ACCESS PULSE shows where information comes from, when it was checked and how reliable it is.",
       reportHeading:"Something not right?", reportCopy:"Your feedback helps keep place information current and transparent.",
       reportButton:"Report information ＋", sendReport:"Send report",
-      navStart:"Home", navPlaces:"Places", navTrust:"Trust", navReport:"Report"
+      navStart:"Home", navPlaces:"Pilot", navTrust:"Transparency", navReport:"Feedback"
     },
     ja: {
-      languageLabel:"言語", pilotTag:"パイロット地域 · ボーデン湖", languageCoverage:"現在、言語選択で翻訳されるのは画面の一部です。音声操作と場所の情報は、まだすべての言語に対応していません。",
-      heroCopy:"日常生活に役立つ情報とサポートを見つけましょう。ボーデン湖地域は最初の実証地域です。ACCESS PULSEは世界中の人々のためのプラットフォームを目指しています。",
-      discoverPlaces:"場所を探す →", findPlaces:"場所を探す",
-      searchPlaceholder:"場所、都市、施設を検索",
+      languageLabel:"言語", pilotTag:"パイロット地域 · ボーデン湖", brandTagline:"すべての人に。世界中に。インクルージョンを。", heroEyebrow:"あなたのパーソナルアシスタント", heroHeading:"どのようなことで\\nお手伝いできますか？", voiceStart:"話しかける", explorePilot:"パイロットを見る", heroPromise:"ひとつのプラットフォーム。すべての人に、平等な機会を。", shortcutFind:"探す", shortcutFindHint:"パイロット地域の場所とサービス", shortcutUnderstand:"情報を理解する", shortcutUnderstandHint:"情報源と確認状況を見る", shortcutImprove:"情報を改善する", shortcutImproveHint:"報告を送る", pilotDisclaimer:"日常生活を支援するアシスタントを段階的に開発しています。現在利用できる機能は技術的な試験段階です。", pilotEyebrow:"最初の技術テスト", trustFootnote:"この透明性は今後のサービスや提案にも適用されます。", reportEyebrow:"一緒に改善する", footerLine:"ひとつのプラットフォーム。すべての人に平等な機会を。", languageCoverage:"現在、言語選択で翻訳されるのは画面の一部です。音声操作と場所の情報は、まだすべての言語に対応していません。",
+      heroCopy:"最初に場所を選ぶ必要はありません。予定や困っていることを教えてください。ACCESS PULSEは世界中の人々の日常生活を支援することを目指しています。",
+      discoverPlaces:"パイロットを見る →", findPlaces:"パイロットを試す",
+      searchPlaceholder:"パイロット内を検索",
       allPlaces:"すべて", museums:"博物館", leisure:"レジャー", services:"サービス",
       trustHeading:"根拠がわかる情報。",
       trustCopy:"情報の出典、確認日、信頼性を表示します。",
       reportHeading:"情報に誤りがありますか？", reportCopy:"ご報告により、場所の情報を最新かつ透明に保つことができます。",
       reportButton:"情報を報告 ＋", sendReport:"報告を送信",
-      navStart:"ホーム", navPlaces:"場所", navTrust:"信頼性", navReport:"報告"
+      navStart:"ホーム", navPlaces:"試験", navTrust:"透明性", navReport:"報告"
     },
     ru: {
-      languageLabel:"Язык", pilotTag:"ПИЛОТНЫЙ РЕГИОН · БОДЕНСКОЕ ОЗЕРО", languageCoverage:"Сейчас выбор языка переводит только часть интерфейса. Голосовое управление и сведения о местах пока доступны не на всех языках.",
-      heroCopy:"Находите полезную информацию и поддержку для повседневной жизни. Боденский регион — наш первый пилотный проект. ACCESS PULSE создаётся для людей во всём мире.",
-      discoverPlaces:"Найти места →", findPlaces:"Поиск мест",
-      searchPlaceholder:"Поиск места, города или учреждения",
+      languageLabel:"Язык", pilotTag:"ПИЛОТНЫЙ РЕГИОН · БОДЕНСКОЕ ОЗЕРО", brandTagline:"Инклюзия. Для всех. Повсюду.", heroEyebrow:"ВАШ ЛИЧНЫЙ ПОМОЩНИК", heroHeading:"Чем я могу\\nвам помочь?", voiceStart:"Поговорить со мной", explorePilot:"Посмотреть пилот", heroPromise:"Одна платформа. Все люди. Равные возможности.", shortcutFind:"Найти", shortcutFindHint:"Места и услуги в пилоте", shortcutUnderstand:"Понять информацию", shortcutUnderstandHint:"Источники и проверка", shortcutImprove:"Улучшить информацию", shortcutImproveHint:"Отправить сообщение", pilotDisclaimer:"Персональный повседневный помощник создаётся поэтапно. Доступные сейчас функции — технический пилот.", pilotEyebrow:"ПЕРВЫЙ ТЕХНИЧЕСКИЙ ТЕСТ", trustFootnote:"Такая прозрачность будет применяться и к будущим услугам и рекомендациям.", reportEyebrow:"УЛУЧШАЕМ ВМЕСТЕ", footerLine:"Одна платформа. Все люди. Равные возможности.", languageCoverage:"Сейчас выбор языка переводит только часть интерфейса. Голосовое управление и сведения о местах пока доступны не на всех языках.",
+      heroCopy:"Не нужно сначала выбирать место. Расскажите, что вы планируете или какая поддержка вам нужна. ACCESS PULSE создаётся, чтобы помогать людям в повседневной жизни по всему миру.",
+      discoverPlaces:"Посмотреть пилот →", findPlaces:"Попробовать пилотный проект",
+      searchPlaceholder:"Поиск в пилотном проекте",
       allPlaces:"Все места", museums:"Музеи", leisure:"Досуг", services:"Услуги",
       trustHeading:"Информация с указанием источников.",
       trustCopy:"ACCESS PULSE показывает источники информации, дату проверки и степень её достоверности.",
       reportHeading:"Нашли неточность?", reportCopy:"Ваши сообщения помогают поддерживать информацию о местах актуальной и прозрачной.",
       reportButton:"Сообщить об информации ＋", sendReport:"Отправить сообщение",
-      navStart:"Главная", navPlaces:"Места", navTrust:"Надёжность", navReport:"Сообщить"
+      navStart:"Главная", navPlaces:"Пилот", navTrust:"Прозрачность", navReport:"Отзыв"
     }
   };
   const supported = Object.keys(translations);
