@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#123c3a">
-  <meta name="description" content="ACCESS PULSE – Informationen zur Zugänglichkeit von Orten in der Bodenseeregion.">
+  <meta name="description" content="ACCESS PULSE – A worldwide inclusive personal assistant for everyday life.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
@@ -17,7 +17,7 @@
       <span class="brand-mark" aria-hidden="true">A</span>
       <span>ACCESS <b>PULSE</b></span>
     </a>
-    <span class="region-tag">BODENSEEREGION</span>
+    <label class="language-control"><span data-i18n="languageLabel">Sprache</span><select id="language-select" aria-label="Sprache auswählen"><option value="de">Deutsch</option><option value="en">English</option><option value="ja">日本語</option><option value="ru">Русский</option></select></label><span class="region-tag" data-i18n="pilotTag">PILOT · BODENSEE</span>
   </header>
 
   <section class="voice-panel" aria-label="Sprachbedienung">
@@ -37,26 +37,26 @@
     <section class="hero" id="start">
       <div class="eyebrow"><span class="pulse-dot"></span> ZUGÄNGLICHKEIT SICHTBAR MACHEN</div>
       <h1>Finde Orte,<br><em>die zu dir passen.</em></h1>
-      <p class="hero-copy">Entdecke Informationen zur Zugänglichkeit von Orten rund um den Bodensee. Transparent, nachvollziehbar und gemeinsam verbessert.</p>
-      <a class="primary-button" href="#orte">Orte entdecken <span aria-hidden="true">→</span></a>
+      <p class="hero-copy" data-i18n="heroCopy">Entdecke Informationen und Unterstützung für deinen Alltag. Der Bodensee ist unser erstes Pilotgebiet – ACCESS PULSE ist für Menschen weltweit gedacht.</p>
+      <a class="primary-button" href="#orte" data-i18n="discoverPlaces">Orte entdecken →</a>
       <div class="hero-note"><span aria-hidden="true">◎</span> Pilotregion Bodenseeregion</div>
     </section>
 
     <section class="search-section" id="orte">
       <div class="section-heading">
-        <div><p class="eyebrow dark">ENTDECKEN</p><h2>Orte finden</h2></div>
+        <div><p class="eyebrow dark">ENTDECKEN</p><h2 data-i18n="findPlaces">Orte finden</h2></div>
         <span class="result-count" id="result-count">1 Ort</span>
       </div>
       <label class="searchbox">
         <span aria-hidden="true">⌕</span>
-        <input id="search-input" type="search" aria-label="Orte nach Name, Stadt oder Einrichtung suchen" placeholder="Ort, Stadt oder Einrichtung suchen" autocomplete="off">
+        <input id="search-input" type="search" aria-label="Orte nach Name, Stadt oder Einrichtung suchen" placeholder="Ort, Stadt oder Einrichtung suchen" data-i18n-placeholder="searchPlaceholder" autocomplete="off">
         <button id="clear-search" class="clear-search" type="button" aria-label="Suche löschen" hidden>×</button>
       </label>
       <div class="filter-row" role="group" aria-label="Orte nach Kategorie filtern">
-        <button class="filter-chip active" data-filter="alle" type="button">Alle Orte</button>
-        <button class="filter-chip" data-filter="museum" type="button">Museen</button>
-        <button class="filter-chip" data-filter="freizeit" type="button">Freizeit</button>
-        <button class="filter-chip" data-filter="service" type="button">Services</button>
+        <button class="filter-chip active" data-filter="alle" type="button" data-i18n="allPlaces">Alle Orte</button>
+        <button class="filter-chip" data-filter="museum" type="button" data-i18n="museums">Museen</button>
+        <button class="filter-chip" data-filter="freizeit" type="button" data-i18n="leisure">Freizeit</button>
+        <button class="filter-chip" data-filter="service" type="button" data-i18n="services">Services</button>
       </div>
       <div id="places-list" class="places-list" aria-live="polite"></div>
       <p class="empty-state" id="empty-state" hidden>Keine passenden Orte gefunden. Prüfe deine Eingabe oder entferne den Filter.</p>
@@ -66,21 +66,21 @@
       <div class="trust-icon" aria-hidden="true">✓</div>
       <div>
         <p class="eyebrow dark">UNSER ANSPRUCH</p>
-        <h2>Informationen mit Einordnung.</h2>
-        <p>ACCESS PULSE macht sichtbar, woher Angaben stammen, wann sie geprüft wurden und wie verlässlich sie sind.</p>
+        <h2 data-i18n="trustHeading">Informationen mit Einordnung.</h2>
+        <p data-i18n="trustCopy">ACCESS PULSE macht sichtbar, woher Angaben stammen, wann sie geprüft wurden und wie verlässlich sie sind.</p>
         <a href="#profil" class="text-link" id="trust-profile-link">So funktioniert die Kennzeichnung <span aria-hidden="true">→</span></a>
       </div>
     </section>
 
     <section class="report-section" id="melden">
       <p class="eyebrow">GEMEINSAM VERBESSERN</p>
-      <h2>Etwas stimmt nicht?</h2>
-      <p>Hinweise helfen dabei, Ortsinformationen aktuell und nachvollziehbar zu halten.</p>
-      <button class="secondary-button" id="open-report" type="button">Information melden <span aria-hidden="true">＋</span></button>
+      <h2 data-i18n="reportHeading">Etwas stimmt nicht?</h2>
+      <p data-i18n="reportCopy">Hinweise helfen dabei, Ortsinformationen aktuell und nachvollziehbar zu halten.</p>
+      <button class="secondary-button" id="open-report" type="button" data-i18n="reportButton">Information melden ＋</button>
     </section>
 
     <section class="report-form-section" id="report-form-section" hidden>
-      <div class="section-heading"><div><p class="eyebrow dark">RÜCKMELDUNG</p><h2>Hinweis senden</h2></div><button id="close-report" class="icon-button" aria-label="Formular schließen" type="button">×</button></div>
+      <div class="section-heading"><div><p class="eyebrow dark">RÜCKMELDUNG</p><h2 data-i18n="sendReport">Hinweis senden</h2></div><button id="close-report" class="icon-button" aria-label="Formular schließen" type="button">×</button></div>
       <form id="report-form">
         <label>Betroffener Ort<input name="place" id="report-place" required placeholder="Name des Ortes"></label>
         <label>Was möchtest du melden?
@@ -152,13 +152,14 @@
   </main>
 
   <nav class="bottom-nav" aria-label="Hauptnavigation">
-    <a href="#start" class="nav-item active" data-nav="start"><span aria-hidden="true">⌂</span><small>Start</small></a>
-    <a href="#orte" class="nav-item" data-nav="orte"><span aria-hidden="true">⌕</span><small>Orte</small></a>
-    <a href="#vertrauen" class="nav-item" data-nav="vertrauen"><span aria-hidden="true">✓</span><small>Vertrauen</small></a>
-    <a href="#melden" class="nav-item" data-nav="melden"><span aria-hidden="true">＋</span><small>Melden</small></a>
+    <a href="#start" class="nav-item active" data-nav="start"><span aria-hidden="true">⌂</span><small data-i18n="navStart">Start</small></a>
+    <a href="#orte" class="nav-item" data-nav="orte"><span aria-hidden="true">⌕</span><small data-i18n="navPlaces">Orte</small></a>
+    <a href="#vertrauen" class="nav-item" data-nav="vertrauen"><span aria-hidden="true">✓</span><small data-i18n="navTrust">Vertrauen</small></a>
+    <a href="#melden" class="nav-item" data-nav="melden"><span aria-hidden="true">＋</span><small data-i18n="navReport">Melden</small></a>
   </nav>
 
   <footer><span>ACCESS PULSE</span><span>Ein Pilotprojekt für mehr Zugänglichkeit.</span><a class="admin-entry" href="#verwaltung">Interner Zugang</a></footer>
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
