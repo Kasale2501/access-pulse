@@ -71,3 +71,6 @@
 .voice-actions .secondary-button{padding:10px 12px;font-size:11px;gap:8px}
 #voice-status{margin:10px 0 4px;font-size:12px;line-height:1.5;color:var(--ink)}
 .voice-hint{margin:4px 0 0;font-size:10px;line-height:1.5;color:var(--muted)}
+
+/* Sprachassistent: gut erkennbare Fokusführung. */
+.voice-actions{display:flex;flex-wrap:wrap;gap:8px}.voice-actions button:focus-visible{outline:3px solid #244f3d;outline-offset:3px}#voice-status{min-height:1.5em}
