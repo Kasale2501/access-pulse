@@ -1,4 +1,4 @@
-const CACHE = "access-pulse-v22";
+const CACHE = "access-pulse-v23";
 const APP_FILES = [
   "./",
   "./index.html",
