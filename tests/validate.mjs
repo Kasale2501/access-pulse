@@ -1,0 +1,45 @@
+import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import assert from "node:assert/strict";
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+const html = read("../index.html");
+const i18n = read("../i18n.js");
+const app = read("../app.js");
+const serviceWorker = read("../service-worker.js");
+const manifest = JSON.parse(read("../manifest.webmanifest"));
+
+// JavaScript files must remain syntactically valid.
+for (const file of ["app.js", "i18n.js", "service-worker.js"]) {
+  execFileSync(process.execPath, ["--check", new URL("../" + file, import.meta.url).pathname]);
+}
+
+// Every language offered in the UI must have a matching translation dictionary.
+const selector = html.match(/<select id="language-select"[\\s\\S]*?<\\/select>/)?.[0] ?? "";
+const offered = [...selector.matchAll(/<option value="([a-z]{2})"/g)].map((match) => match[1]);
+const dictionaries = [...i18n.matchAll(/^\\s{4}([a-z]{2}):\\s*\\{/gm)].map((match) => match[1]);
+assert.equal(offered.length, 11, "Expected 11 selectable languages");
+assert.deepEqual([...offered].sort(), [...dictionaries].sort(), "Language selector and dictionaries must match");
+
+// Every translation key used by the static HTML must exist in the translation file.
+const keys = new Set([
+  ...[...html.matchAll(/data-i18n="([^"]+)"/g)].map((match) => match[1]),
+  ...[...html.matchAll(/data-i18n-placeholder="([^"]+)"/g)].map((match) => match[1]),
+]);
+for (const key of keys) {
+  assert.ok(i18n.includes(key + ":"), "Missing translation key: " + key);
+}
+
+// Duplicate IDs break labels, controls and navigation.
+const ids = [...html.matchAll(/\\bid="([^"]+)"/g)].map((match) => match[1]);
+const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+assert.deepEqual([...new Set(duplicates)], [], "Duplicate HTML IDs found");
+
+// PWA shell must cache the files needed to start offline.
+for (const file of ["./index.html", "./styles.css", "./app.js", "./i18n.js", "./manifest.webmanifest"]) {
+  assert.ok(serviceWorker.includes(file), "Missing from service-worker cache: " + file);
+}
+assert.equal(manifest.short_name, "Puls", "PWA short name should remain Puls");
+assert.equal(manifest.display, "standalone", "PWA should remain installable");
+
+console.log("ACCESS PULSE checks passed: syntax, 11 languages, translations, unique IDs and PWA shell.");
