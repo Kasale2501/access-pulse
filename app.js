@@ -447,7 +447,7 @@ function listenForNextTurn(){
   speechRecognition.start();
  }catch(error){isListening=false;setVoiceStatus("Sprachsteuerung konnte nicht gestartet werden ("+(error.name||"Fehler")+"). Prüfe HTTPS und die Mikrofonberechtigung.");}
 }
-async function startVoice(){
+async async function startVoice(){
  if(assistantActive){
   if(!listeningPaused){listeningPaused=true;voiceStartButton.textContent="Zuhören fortsetzen";if(isListening&&speechRecognition){try{speechRecognition.stop();}catch(_){}}setVoiceStatus("Zuhören pausiert. Die Sprachausgabe kann weiter genutzt werden.");}
   else{listeningPaused=false;voiceStartButton.textContent="Zuhören pausieren";listenForNextTurn();}
