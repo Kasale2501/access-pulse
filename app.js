@@ -347,7 +347,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http"))
 
 // Dialogfähige Sprachbedienung: Mikrofon nur nach bewusster Aktivierung.
 const voiceStatus=$("#voice-status"), voiceStartButton=$("#voice-start");
-let speechRecognition=null, isListening=false, assistantActive=false, lastSpokenText="", lastSearchResults=[];
+let speechRecognition=null, isListening=false, assistantActive=false, listeningPaused=false, lastSpokenText="", lastSearchResults=[];
 function setVoiceStatus(t){voiceStatus.textContent=t;}
 function speakText(t,keep=assistantActive){
   const msg=String(t||"").trim(); if(!msg)return; lastSpokenText=msg;
@@ -361,7 +361,7 @@ function speakText(t,keep=assistantActive){
 }
 function announceVoice(t,speak=true){setVoiceStatus(t);if(speak)speakText(t);}
 function stopVoice(){
-  assistantActive=false;if("speechSynthesis"in window)window.speechSynthesis.cancel();
+  assistantActive=false;listeningPaused=false;if("speechSynthesis"in window)window.speechSynthesis.cancel();
   if(speechRecognition&&isListening){try{speechRecognition.abort();}catch(_){}}
   isListening=false;voiceStartButton.textContent="Sprachassistent starten";
   setVoiceStatus("Sprachassistent beendet. Die Mikrofonaufnahme ist gestoppt.");
@@ -428,7 +428,7 @@ function runVoiceCommand(raw){
  else announceVoice("Ich habe dich noch nicht sicher verstanden. Sage zum Beispiel: Suche ein Museum in Friedrichshafen. Oder sage Hilfe.");
 }
 function listenForNextTurn(){
- if(!assistantActive||isListening||("speechSynthesis"in window&&window.speechSynthesis.speaking))return;
+ if(!assistantActive||listeningPaused||isListening||("speechSynthesis"in window&&window.speechSynthesis.speaking))return;
  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!R){assistantActive=false;voiceStartButton.textContent="Sprachassistent starten";setVoiceStatus("Dieser Browser unterstützt keine Spracheingabe. Vorlesen bleibt verfügbar.");return;}
  try{
@@ -436,11 +436,11 @@ function listenForNextTurn(){
   speechRecognition.onstart=()=>{isListening=true;setVoiceStatus("Ich höre zu. Stelle deine Frage oder sage einen Befehl.");};
   speechRecognition.onresult=e=>{const t=e.results[e.results.length-1][0].transcript;setVoiceStatus("Erkannt: "+t);runVoiceCommand(t);};
   speechRecognition.onerror=e=>{const m={"not-allowed":"Mikrofonzugriff nicht erlaubt. Du kannst ihn in den Browser-Einstellungen freigeben.","service-not-allowed":"Der Sprachdienst ist nicht verfügbar.","no-speech":"Ich habe nichts gehört. Ich versuche erneut zuzuhören.","network":"Der Sprachdienst benötigt möglicherweise eine Netzwerkverbindung.","audio-capture":"Es wurde kein verwendbares Mikrofon gefunden."};setVoiceStatus(m[e.error]||"Die Spracheingabe hat nicht funktioniert.");if(e.error==="not-allowed"||e.error==="service-not-allowed"){assistantActive=false;voiceStartButton.textContent="Sprachassistent starten";}};
-  speechRecognition.onend=()=>{isListening=false;if(assistantActive&&!window.speechSynthesis.speaking)window.setTimeout(listenForNextTurn,400);};
+  speechRecognition.onend=()=>{isListening=false;if(assistantActive&&!listeningPaused&&!window.speechSynthesis.speaking)window.setTimeout(listenForNextTurn,400);};
   speechRecognition.start();
  }catch(_){isListening=false;setVoiceStatus("Sprachsteuerung konnte nicht gestartet werden. Prüfe die Mikrofonberechtigung.");}
 }
-function startVoice(){if(assistantActive){if(isListening&&speechRecognition){try{speechRecognition.stop();}catch(_){}setVoiceStatus("Zuhören pausiert.");}else listenForNextTurn();return;}assistantActive=true;voiceStartButton.textContent="Zuhören pausieren";speakText("Hallo. Ich bin der ACCESS PULSE Sprachassistent. Du kannst mir Fragen zu Orten und Zugänglichkeitsinformationen stellen. Das Mikrofon ist jetzt aktiv. Sage Hilfe für Beispiele.");}
+function startVoice(){if(assistantActive){if(!listeningPaused){listeningPaused=true;voiceStartButton.textContent="Zuhören fortsetzen";if(isListening&&speechRecognition){try{speechRecognition.stop();}catch(_){}}setVoiceStatus("Zuhören pausiert. Die Sprachausgabe kann weiter genutzt werden.");}else{listeningPaused=false;voiceStartButton.textContent="Zuhören pausieren";listenForNextTurn();}return;}assistantActive=true;listeningPaused=false;voiceStartButton.textContent="Zuhören pausieren";speakText("Hallo. Ich bin der ACCESS PULSE Sprachassistent. Du kannst mir Fragen zu Orten und Zugänglichkeitsinformationen stellen. Das Mikrofon ist jetzt aktiv. Sage Hilfe für Beispiele.");}
 voiceStartButton.addEventListener("click",startVoice);
 $("#read-page").addEventListener("click",readCurrentPage);
 $("#voice-pause").addEventListener("click",pauseVoice);
