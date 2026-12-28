@@ -32,7 +32,7 @@
       <h1><span data-i18n="heroHeadingTop">Wobei kann ich</span><br><em data-i18n="heroHeadingEm">dir helfen?</em></h1>
       <p class="hero-copy" data-i18n="heroCopy">Erzähl mir, was dich beschäftigt, was du vorhast oder wobei du Unterstützung brauchst. Ich helfe dir dabei, Möglichkeiten zu entdecken, Informationen zu verstehen und deinen Alltag selbstbestimmt zu gestalten.</p>
       <div class="hero-main-actions">
-        <button class="primary-button" id="voice-start" type="button"><span aria-hidden="true">🎙</span><span data-i18n="voiceStart">Mit mir sprechen</span></button>
+        <button class="primary-button" id="voice-start" type="button" onclick="window.accessPulseStartVoice()" aria-describedby="voice-status"><span aria-hidden="true">🎙</span><span data-i18n="voiceStart">Mit mir sprechen</span></button>
         <a class="hero-secondary-link" href="#orte" data-i18n="explorePilot">Pilotprojekt ansehen</a>
       </div>
       <div class="hero-note" data-i18n="heroPromise">Eine Plattform. Alle Menschen. Gleiche Möglichkeiten.</div>
@@ -192,5 +192,29 @@
   <footer><span>ACCESS PULSE</span><span data-i18n="footerLine">Eine Plattform. Alle Menschen. Gleiche Möglichkeiten.</span><a class="admin-entry" href="#verwaltung">Interner Zugang</a></footer>
   <script src="i18n.js"></script>
   <script src="app.js"></script>
+  <script>
+    // Robuster direkter Einstieg: Der Startbutton bleibt auch dann bedienbar,
+    // wenn ein anderer Initialisierungsschritt der App fehlschlägt.
+    window.accessPulseStartVoice = function () {
+      const status = document.getElementById("voice-status");
+      const button = document.getElementById("voice-start");
+      if (status) status.textContent = "Klick erkannt. Sprachassistent wird gestartet …";
+      if (button) button.setAttribute("aria-busy", "true");
+      try {
+        if (typeof window.startVoice === "function") {
+          const result = window.startVoice();
+          if (result && typeof result.catch === "function") result.catch(function (error) {
+            if (status) status.textContent = "Der Sprachassistent konnte nicht gestartet werden: " + (error.message || error.name || "Unbekannter Fehler");
+          });
+        } else if (status) {
+          status.textContent = "Der Sprachassistent wurde nicht vollständig geladen. Bitte lade die App neu.";
+        }
+      } catch (error) {
+        if (status) status.textContent = "Startfehler: " + (error.message || error.name || "Unbekannter Fehler");
+      } finally {
+        if (button) button.removeAttribute("aria-busy");
+      }
+    };
+  </script>
 </body>
 </html>
