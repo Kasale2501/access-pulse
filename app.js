@@ -462,3 +462,32 @@ $("#voice-pause").addEventListener("click",pauseVoice);
 $("#voice-resume").addEventListener("click",resumeVoice);
 $("#voice-stop").addEventListener("click",stopVoice);
 window.addEventListener("pagehide",()=>{assistantActive=false;if(speechRecognition&&isListening){try{speechRecognition.abort();}catch(_){}}if("speechSynthesis"in window)window.speechSynthesis.cancel();});
+
+/* Freiwillige Bedienpräferenzen: nur lokal auf diesem Gerät, keine Diagnoseprofile. */
+(function setupPersonalPreferences(){
+ const ids=["voice-first","read-aloud","large-controls","reduced-motion"];
+ const controls=Object.fromEntries(ids.map(id=>[id,document.getElementById("pref-"+id)]));
+ const status=document.getElementById("preference-status");
+ function apply(id,value){
+  document.body.classList.toggle("ap-"+id,value);
+  if(id==="voice-first"){
+   const panel=document.querySelector(".voice-panel");
+   if(panel) panel.classList.toggle("voice-ready",value);
+   if(value && typeof setVoiceStatus==="function")
+    setVoiceStatus("Dein Sprachmodus ist vorbereitet. Tippe auf „Mit mir sprechen“, um das Mikrofon bewusst zu aktivieren.");
+  }
+ }
+ ids.forEach(id=>{
+  let value=false;
+  try{value=localStorage.getItem("access-pulse-pref-"+id)==="true";}catch(_){}
+  if(controls[id]){
+   controls[id].checked=value;apply(id,value);
+   controls[id].addEventListener("change",()=>{
+    const next=controls[id].checked;
+    try{localStorage.setItem("access-pulse-pref-"+id,String(next));}catch(_){}
+    apply(id,next);
+    if(status) status.textContent="Einstellung gespeichert – nur auf diesem Gerät.";
+   });
+  }
+ });
+})();
