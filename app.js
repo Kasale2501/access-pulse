@@ -343,3 +343,154 @@ loadPlaces().catch(error => {
 });
 if ("serviceWorker" in navigator && location.protocol.startsWith("http"))
   navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+
+
+// Sprachbedienung: keine dauerhafte Aufnahme, keine automatische Übermittlung durch ACCESS PULSE.
+const voiceStatus = $("#voice-status");
+const voiceStartButton = $("#voice-start");
+let speechRecognition = null;
+let isListening = false;
+
+function announceVoice(message, speak = true) {
+  voiceStatus.textContent = message;
+  if (speak) speakText(message);
+}
+function speakText(text) {
+  if (!("speechSynthesis" in window)) {
+    voiceStatus.textContent = "Die Audioausgabe wird von diesem Browser nicht unterstützt.";
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(String(text));
+  utterance.lang = "de-DE";
+  utterance.rate = 0.92;
+  utterance.pitch = 1;
+  window.speechSynthesis.speak(utterance);
+}
+function stopVoice() {
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  if (speechRecognition && isListening) speechRecognition.stop();
+  isListening = false;
+  voiceStartButton.textContent = "Sprachsteuerung starten";
+  voiceStatus.textContent = "Sprachausgabe und Sprachsteuerung gestoppt.";
+}
+function readCurrentPage() {
+  const profile = $("#profil");
+  if (!profile.hidden) {
+    const p = places.find(x => x.name === $("#profile-name").textContent);
+    if (!p) return speakText("Ortsprofil konnte nicht vorgelesen werden.");
+    const parts = [p.name + ". " + p.city + ". Informationsqualität: " + p.quality + ".", p.description];
+    p.items.forEach(item => {
+      parts.push((Array.isArray(item) ? item[0] : item.title) + ". " +
+        (Array.isArray(item) ? item[1] : item.description) + ". " +
+        (Array.isArray(item) ? "Angabe des Museums, nicht vor Ort geprüft." : (item.sourceLabel || "Quellenstatus nicht angegeben") + "."));
+    });
+    parts.push("Die Angaben stammen aus den hinterlegten Quellen und sind nicht automatisch eine unabhängige Prüfung vor Ort.");
+    speakText(parts.join(" "));
+    return;
+  }
+  if (!$("#report-form-section").hidden) {
+    speakText("Formular für Hinweise. Du kannst einen Ort, die Art des Hinweises und eine Beschreibung eingeben. Zum Absenden ist weiterhin eine bewusste Bestätigung über die Schaltfläche erforderlich.");
+    return;
+  }
+  speakText("ACCESS PULSE. Finde Orte, die zu dir passen. Du kannst Orte suchen, nach Kategorien filtern oder einen Hinweis melden. Sage Hilfe, um Sprachbefehle zu hören.");
+}
+function runVoiceCommand(raw) {
+  const command = raw.toLocaleLowerCase("de").trim();
+  if (!command) return;
+  if (/(^|\\s)(stopp|stop|abbrechen)(\\s|$)/.test(command)) { stopVoice(); return; }
+  if (command.includes("hilfe")) {
+    announceVoice("Du kannst sagen: Suche einen Ort. Öffne Zeppelin Museum. Lies die Informationen vor. Zurück. Oder Stopp.");
+    return;
+  }
+  if (command.includes("vorlesen") || command.includes("lies") || command.includes("lese")) {
+    readCurrentPage();
+    return;
+  }
+  if (command.includes("zurück") || command.includes("zurueck")) {
+    if (!$("#profil").hidden) {
+      showMain({focusSearch:true});
+      announceVoice("Du bist zurück bei der Ortssuche.");
+    } else {
+      showMain();
+      announceVoice("Du bist auf der Startseite.");
+    }
+    return;
+  }
+  if (command.includes("suche") || command.includes("ort suchen") || command.includes("orte finden")) {
+    showMain({focusSearch:true});
+    announceVoice("Die Ortssuche ist geöffnet. Sprich den Namen eines Ortes oder tippe ihn ein.");
+    return;
+  }
+  if (command.includes("zeppelin") || command.includes("museum öffnen") || command.includes("museum oeffnen")) {
+    const museum = places.find(p => p.id === "zeppelin-museum");
+    if (museum) {
+      showProfile(museum.id);
+      announceVoice("Ich öffne das Zeppelin Museum Friedrichshafen.");
+    } else announceVoice("Das Ortsprofil ist gerade nicht verfügbar.");
+    return;
+  }
+  if (command.includes("meldung") || command.includes("hinweis melden")) {
+    openReport($("#profil").hidden ? "" : $("#profile-name").textContent);
+    announceVoice("Das Meldeformular ist geöffnet. Ich werde nichts ohne deine bewusste Bestätigung absenden.");
+    return;
+  }
+  const exactPlace = places.find(p => command.includes(p.name.toLocaleLowerCase("de")) ||
+    command.includes(p.city.toLocaleLowerCase("de")));
+  if (exactPlace) {
+    showProfile(exactPlace.id);
+    announceVoice("Ich öffne " + exactPlace.name + ".");
+    return;
+  }
+  announceVoice("Diesen Befehl habe ich nicht sicher verstanden. Sage Hilfe für eine Liste der Sprachbefehle.");
+}
+function startVoice() {
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Recognition) {
+    announceVoice("Die Spracheingabe wird von diesem Browser leider nicht unterstützt. Du kannst die Vorlesefunktion weiterhin nutzen.", false);
+    return;
+  }
+  if (isListening) {
+    speechRecognition.stop();
+    return;
+  }
+  speechRecognition = new Recognition();
+  speechRecognition.lang = "de-DE";
+  speechRecognition.interimResults = false;
+  speechRecognition.maxAlternatives = 1;
+  speechRecognition.continuous = false;
+  speechRecognition.onstart = () => {
+    isListening = true;
+    voiceStartButton.textContent = "Zuhören beenden";
+    announceVoice("Ich höre zu. Sprich jetzt einen Befehl.", false);
+  };
+  speechRecognition.onresult = event => {
+    const transcript = event.results[event.results.length - 1][0].transcript;
+    voiceStatus.textContent = "Erkannt: " + transcript;
+    runVoiceCommand(transcript);
+  };
+  speechRecognition.onerror = event => {
+    const messages = {
+      "not-allowed":"Der Mikrofonzugriff wurde nicht erlaubt. Du kannst ihn in den Browser-Einstellungen freigeben.",
+      "service-not-allowed":"Der Sprachdienst ist nicht verfügbar.",
+      "no-speech":"Ich habe nichts gehört. Bitte starte die Sprachsteuerung erneut.",
+      "network":"Der Sprachdienst benötigt eine Netzwerkverbindung oder ist gerade nicht erreichbar."
+    };
+    announceVoice(messages[event.error] || "Die Spracheingabe hat nicht funktioniert. Bitte versuche es erneut.", false);
+  };
+  speechRecognition.onend = () => {
+    isListening = false;
+    voiceStartButton.textContent = "Sprachsteuerung starten";
+  };
+  try { speechRecognition.start(); }
+  catch (error) {
+    announceVoice("Die Sprachsteuerung konnte nicht gestartet werden. Bitte versuche es erneut.", false);
+  }
+}
+voiceStartButton.addEventListener("click", startVoice);
+$("#read-page").addEventListener("click", readCurrentPage);
+$("#voice-stop").addEventListener("click", stopVoice);
+window.addEventListener("pagehide", () => {
+  if (speechRecognition && isListening) speechRecognition.stop();
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+});
