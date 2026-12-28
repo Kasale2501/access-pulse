@@ -458,30 +458,17 @@ async function startVoice(){
  if(!window.isSecureContext){setVoiceStatus("Mikrofonzugriff benötigt HTTPS. Öffne ACCESS PULSE über die sichere https://-Adresse.");return;}
  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!Recognition){setVoiceStatus("Dein Browser stellt keine Spracheingabe bereit. Bitte nutze die aktuelle Google-Chrome-Version. Vorlesen kann weiterhin funktionieren.");return;}
- if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-  assistantActive=true;listeningPaused=false;voiceStartButton.textContent="Zuhören pausieren";
-  setVoiceStatus("Bitte bestätige den Mikrofonzugriff, falls Chrome danach fragt.");
-  listenForNextTurn();return;
- }
- voiceStartButton.disabled=true;
- setVoiceStatus("Mikrofonberechtigung wird geprüft …");
- try{
-  // Der explizite Berechtigungsdialog macht auf Android klar, dass der Button reagiert.
-  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-  stream.getTracks().forEach(track=>track.stop());
-  assistantActive=true;listeningPaused=false;voiceStartButton.textContent="Zuhören pausieren";
-  setVoiceStatus("Mikrofon freigegeben. Ich starte die Spracherkennung …");
-  listenForNextTurn();
- }catch(error){
-  const messages={
-   "NotAllowedError":"Mikrofonzugriff wurde verweigert. Erlaube Chrome den Mikrofonzugriff in den Android-App-Einstellungen und erlaube anschließend auch dieser Website das Mikrofon.",
-   "NotFoundError":"Es wurde kein Mikrofon gefunden. Prüfe, ob ein Mikrofon angeschlossen und verfügbar ist.",
-   "NotReadableError":"Das Mikrofon wird gerade von einer anderen App verwendet. Schließe diese App und versuche es erneut.",
-   "SecurityError":"Der Mikrofonzugriff wurde aus Sicherheitsgründen blockiert. Öffne die App über HTTPS."
-  };
-  setVoiceStatus(messages[error.name]||("Mikrofon konnte nicht aktiviert werden ("+(error.name||"Fehler")+"). Prüfe die Chrome-Berechtigungen und versuche es erneut."));
- }finally{voiceStartButton.disabled=false;}
+ // SpeechRecognition muss möglichst direkt aus der Nutzeraktion starten.
+ // Chrome fordert die Mikrofonfreigabe selbst an; ein vorgeschaltetes
+ // getUserMedia-await kann die Browser-Aktivierung verlieren.
+ assistantActive=true;listeningPaused=false;
+ voiceStartButton.textContent="Zuhören pausieren";
+ setVoiceStatus("Ich starte die Spracherkennung. Bitte erlaube Chrome den Mikrofonzugriff, falls gefragt.");
+ listenForNextTurn();
 }
+// Explizit für den Startbutton in index.html bereitstellen.
+window.startVoice = startVoice;
+
 // Start wird über den direkten Inline-Einstieg in index.html ausgelöst.
 $("#read-page").addEventListener("click",readCurrentPage);
 $("#voice-pause").addEventListener("click",pauseVoice);
