@@ -348,13 +348,14 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http"))
 // Dialogfähige Sprachbedienung: Mikrofon nur nach bewusster Aktivierung.
 const voiceStatus=$("#voice-status"), voiceStartButton=$("#voice-start");
 let speechRecognition=null, isListening=false, assistantActive=false, listeningPaused=false, lastSpokenText="", lastSearchResults=[];
-function setVoiceStatus(t){voiceStatus.textContent=t;}
+function setVoiceStatus(t){if(voiceStatus)voiceStatus.textContent=t;}
+function speechLocale(){const code=document.getElementById("language-select")?.value||"de";return ({de:"de-DE",en:"en-US",es:"es-ES",fr:"fr-FR",pt:"pt-PT",zh:"zh-CN",ar:"ar-SA",hi:"hi-IN",tr:"tr-TR",ja:"ja-JP",ru:"ru-RU"})[code]||"de-DE";}
 function speakText(t,keep=assistantActive){
   const msg=String(t||"").trim(); if(!msg)return; lastSpokenText=msg;
   if(!("speechSynthesis" in window)){setVoiceStatus("Audioausgabe wird nicht unterstützt.");return;}
   window.speechSynthesis.cancel();
   if(speechRecognition&&isListening){try{speechRecognition.abort();}catch(_){} isListening=false;}
-  const u=new SpeechSynthesisUtterance(msg);u.lang=(document.getElementById("language-select")?.value||"de")+"-"+((document.getElementById("language-select")?.value||"de")==="en"?"US":(document.getElementById("language-select")?.value||"de")==="zh"?"CN":(document.getElementById("language-select")?.value||"de")==="pt"?"PT":(document.getElementById("language-select")?.value||"de")==="ar"?"SA":"DE");u.rate=.94;u.pitch=1;
+  const u=new SpeechSynthesisUtterance(msg);u.lang=speechLocale();u.rate=.94;u.pitch=1;
   u.onstart=()=>setVoiceStatus(msg);
   u.onend=()=>{if(keep&&assistantActive)listenForNextTurn();};
   window.speechSynthesis.speak(u);
@@ -433,7 +434,7 @@ function listenForNextTurn(){
  if(!window.isSecureContext){assistantActive=false;voiceStartButton.textContent="Sprachassistent starten";setVoiceStatus("Mikrofonzugriff benötigt eine sichere HTTPS-Verbindung.");return;}
  if(!R){assistantActive=false;voiceStartButton.textContent="Sprachassistent starten";setVoiceStatus("Dieser Browser unterstützt keine Spracheingabe. Vorlesen bleibt verfügbar.");return;}
  try{
-  speechRecognition=new R();speechRecognition.lang=document.getElementById("language-select")?.value||"de-DE";speechRecognition.interimResults=false;speechRecognition.maxAlternatives=1;speechRecognition.continuous=false;
+  speechRecognition=new R();speechRecognition.lang=speechLocale();speechRecognition.interimResults=false;speechRecognition.maxAlternatives=1;speechRecognition.continuous=false;
   speechRecognition.onstart=()=>{isListening=true;setVoiceStatus("Mikrofon aktiv. Ich höre zu. Stelle deine Frage oder sage einen Befehl.");};
   speechRecognition.onresult=e=>{const t=e.results[e.results.length-1][0].transcript;setVoiceStatus("Erkannt: "+t);runVoiceCommand(t);};
   speechRecognition.onerror=e=>{
