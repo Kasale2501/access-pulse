@@ -16,64 +16,64 @@
       <span class="brand-mark">P</span>
       <span>ACCESS PULSE <b>DATA CHECK</b></span>
     </a>
-    <button id="signout" class="quiet hidden" type="button">Abmelden</button>
+    <div class="top-actions">
+      <label class="sr-only" for="language-select">Sprache</label>
+      <select id="language-select" aria-label="Sprache auswählen">
+        <option value="de">Deutsch</option><option value="en">English</option><option value="fr">Français</option><option value="nl">Nederlands</option><option value="pl">Polski</option><option value="cs">Čeština</option><option value="da">Dansk</option><option value="lb">Lëtzebuergesch</option><option value="it">Italiano</option>
+      </select>
+      <button id="signout" class="quiet hidden" type="button" data-i18n="signOut">Abmelden</button>
+    </div>
   </header>
   <main class="shell">
     <section class="intro">
-      <div class="eyebrow"><span class="pulse"></span> DATEN. KONTEXT. VERTRAUEN.</div>
-      <h1>Informationen besser machen.</h1>
-      <p>Erfasse konkrete Gegebenheiten, halte Quellen fest und mache sichtbar, was bereits geprüft wurde – und was noch offen ist.</p>
+      <div class="eyebrow"><span class="pulse"></span><span data-i18n="eyebrow">DATEN. KONTEXT. VERTRAUEN.</span></div>
+      <h1 data-i18n="headline">Informationen besser machen.</h1>
+      <p data-i18n="intro">Erfasse konkrete Gegebenheiten, halte Quellen fest und mache sichtbar, was bereits geprüft wurde – und was noch offen ist.</p>
     </section>
-
     <section id="auth-view" class="panel auth-panel">
-      <div class="panel-heading"><div><span class="kicker">DEIN ZUGANG</span><h2>Willkommen bei DATA CHECK</h2></div></div>
-      <div class="tabs"><button class="tab active" id="login-tab" type="button">Anmelden</button><button class="tab" id="signup-tab" type="button">Konto erstellen</button></div>
+      <div class="panel-heading"><div><span class="kicker" data-i18n="access">DEIN ZUGANG</span><h2 data-i18n="welcome">Willkommen bei DATA CHECK</h2></div></div>
+      <div class="tabs"><button class="tab active" id="login-tab" type="button" data-i18n="login">Anmelden</button><button class="tab" id="signup-tab" type="button" data-i18n="signup">Konto erstellen</button></div>
       <form id="auth-form">
-        <label for="email">E-Mail-Adresse</label>
+        <label for="email" data-i18n="email">E-Mail-Adresse</label>
         <input id="email" type="email" autocomplete="email" required placeholder="name@unternehmen.de">
-        <label for="password">Passwort</label>
-        <input id="password" type="password" autocomplete="current-password" minlength="8" required placeholder="Mindestens 8 Zeichen">
-        <button class="primary full" id="auth-submit" type="submit">Anmelden</button>
+        <label for="password" data-i18n="password">Passwort</label>
+        <div class="password-wrap"><input id="password" type="password" autocomplete="current-password" minlength="8" required placeholder="Mindestens 8 Zeichen"><button id="password-toggle" class="password-toggle" type="button" aria-label="Passwort anzeigen" aria-pressed="false">◉</button></div>
+        <button class="primary full" id="auth-submit" type="submit" data-i18n="login">Anmelden</button>
       </form>
-      <p class="hint">Dein Zugang ist persönlich. Organisationsdaten sind nur für berechtigte Mitglieder sichtbar.</p>
+      <p class="hint" data-i18n="loginHint">Dein Zugang ist persönlich. Organisationsdaten sind nur für berechtigte Mitglieder sichtbar.</p>
       <p id="auth-message" class="message" role="status" aria-live="polite"></p>
     </section>
-
     <section id="app-view" class="hidden">
-      <div class="welcome-row"><div><span class="kicker">ARBEITSBEREICH</span><h2>Deine Organisationen</h2></div><span class="secure-pill">Geschützter Bereich</span></div>
+      <div class="welcome-row"><div><span class="kicker" data-i18n="workspace">ARBEITSBEREICH</span><h2 data-i18n="organizations">Deine Organisationen</h2></div><span class="secure-pill" data-i18n="protected">Geschützter Bereich</span></div>
       <div id="org-list" class="org-list"></div>
       <section class="panel create-panel">
-        <span class="kicker">NEU STARTEN</span><h3>Organisation hinzufügen</h3>
+        <span class="kicker" data-i18n="newStart">NEU STARTEN</span><h3 data-i18n="addOrg">Organisation hinzufügen</h3>
         <form id="org-form" class="inline-form">
-          <label class="sr-only" for="org-name">Name der Organisation</label>
-          <input id="org-name" maxlength="180" required placeholder="Name des Unternehmens oder Ortes">
+          <label class="sr-only" for="org-name" data-i18n="orgName">Name der Organisation</label>
+          <input id="org-name" maxlength="180" required placeholder="Name des Unternehmens oder Ortes" data-i18n-placeholder="orgPlaceholder">
           <label class="sr-only" for="org-type">Art der Organisation</label>
-          <select id="org-type">
-            <option value="business">Unternehmen</option><option value="venue">Veranstaltungsort</option><option value="event_organizer">Veranstalter</option><option value="public_body">Öffentliche Einrichtung</option><option value="school">Schule / Bildung</option><option value="workplace">Arbeitsplatz</option><option value="nonprofit">Gemeinnützige Organisation</option><option value="other">Sonstiges</option>
-          </select>
-          <button class="primary" type="submit">Hinzufügen</button>
+          <select id="org-type"><option value="business" data-i18n="business">Unternehmen</option><option value="venue" data-i18n="venue">Veranstaltungsort</option><option value="event_organizer" data-i18n="organizer">Veranstalter</option><option value="public_body" data-i18n="public">Öffentliche Einrichtung</option><option value="school" data-i18n="school">Schule / Bildung</option><option value="workplace" data-i18n="workplace">Arbeitsplatz</option><option value="nonprofit" data-i18n="nonprofit">Gemeinnützige Organisation</option><option value="other" data-i18n="other">Sonstiges</option></select>
+          <button class="primary" type="submit" data-i18n="add">Hinzufügen</button>
         </form>
         <p id="org-message" class="message" role="status"></p>
       </section>
-
       <section id="workspace" class="panel workspace hidden">
-        <div class="workspace-head"><div><span class="kicker">DATENARBEITSPLATZ</span><h2 id="selected-org-name">Organisation</h2><p id="selected-org-role" class="hint"></p></div><button id="back-orgs" class="quiet" type="button">Alle Organisationen</button></div>
-        <div class="section-title"><h3>Erfasste Orte und Prüfobjekte</h3><span id="submission-count" class="count">0</span></div>
+        <div class="workspace-head"><div><span class="kicker" data-i18n="dataWork">DATENARBEITSPLATZ</span><h2 id="selected-org-name">Organisation</h2><p id="selected-org-role" class="hint"></p></div><button id="back-orgs" class="quiet" type="button" data-i18n="allOrgs">Alle Organisationen</button></div>
+        <div class="section-title"><h3 data-i18n="records">Erfasste Orte und Prüfobjekte</h3><span id="submission-count" class="count">0</span></div>
         <div id="submission-list" class="submission-list"></div>
-        <details class="new-submission">
-          <summary>＋ Neues Prüfobjekt erfassen</summary>
+        <details class="new-submission"><summary data-i18n="newRecord">＋ Neues Prüfobjekt erfassen</summary>
           <form id="submission-form">
-            <label for="submission-title">Interner Titel</label><input id="submission-title" required maxlength="180" placeholder="z. B. Haupteingang und Empfang">
-            <label for="place-name">Name des Ortes</label><input id="place-name" required maxlength="180" placeholder="z. B. Musterhotel">
-            <label for="place-address">Adresse (optional)</label><input id="place-address" maxlength="500" placeholder="Straße, PLZ, Ort">
-            <label for="place-category">Kategorie</label><select id="place-category"><option value="Gastronomie">Gastronomie</option><option value="Hotel / Unterkunft">Hotel / Unterkunft</option><option value="Einzelhandel">Einzelhandel</option><option value="Kultur / Freizeit">Kultur / Freizeit</option><option value="Gesundheit">Gesundheit</option><option value="Bildung">Bildung</option><option value="Öffentliche Einrichtung">Öffentliche Einrichtung</option><option value="Arbeitsplatz">Arbeitsplatz</option><option value="Sonstiges">Sonstiges</option></select>
-            <button class="primary" type="submit">Prüfobjekt speichern</button>
+            <label for="submission-title" data-i18n="internalTitle">Interner Titel</label><input id="submission-title" required maxlength="180" placeholder="z. B. Haupteingang und Empfang">
+            <label for="place-name" data-i18n="placeName">Name des Ortes</label><input id="place-name" required maxlength="180" placeholder="z. B. Musterhotel">
+            <label for="place-address" data-i18n="address">Adresse (optional)</label><input id="place-address" maxlength="500" placeholder="Straße, PLZ, Ort">
+            <label for="place-category" data-i18n="category">Kategorie</label><select id="place-category"><option value="Gastronomie">Gastronomie</option><option value="Hotel / Unterkunft">Hotel / Unterkunft</option><option value="Einzelhandel">Einzelhandel</option><option value="Kultur / Freizeit">Kultur / Freizeit</option><option value="Gesundheit">Gesundheit</option><option value="Bildung">Bildung</option><option value="Öffentliche Einrichtung">Öffentliche Einrichtung</option><option value="Arbeitsplatz">Arbeitsplatz</option><option value="Sonstiges">Sonstiges</option></select>
+            <button class="primary" type="submit" data-i18n="saveRecord">Prüfobjekt speichern</button>
           </form>
           <p id="submission-message" class="message" role="status"></p>
         </details>
       </section>
     </section>
-    <footer><span>ACCESS PULSE DATA CHECK</span><span>Jede Angabe braucht einen nachvollziehbaren Status.</span></footer>
+    <footer><span>ACCESS PULSE DATA CHECK</span><span data-i18n="footer">Jede Angabe braucht einen nachvollziehbaren Status.</span></footer>
   </main>
   <script type="module" src="./app.js"></script>
 </body>
