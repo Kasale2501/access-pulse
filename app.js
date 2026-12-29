@@ -495,10 +495,10 @@ function setupSectionReading(){
  document.querySelectorAll(".principle-card").forEach(card=>addReadAloudButton(card,card.querySelector("h3")?.innerText||"Information"));
 }
 function readCurrentPage(){
- const p=currentProfile();
- if(p){speakText([p.name+". "+p.city+". Informationsqualität: "+p.quality+".",p.description,...p.items.map(itemText),"Die Angaben sind nicht automatisch unabhängig vor Ort bestätigt."].join(" "));return;}
- if(!$("#report-form-section").hidden){speakText("Du bist im Formular zum Melden eines Hinweises. Ich sende nichts automatisch ab. Zum Absenden musst du die Schaltfläche bewusst betätigen.");return;}
- speakText("ACCESS PULSE. Dein persönlicher Assistent für mehr Zugänglichkeit, Inklusion und Unterstützung im Alltag. Du kannst mir Fragen stellen, dir Dinge erklären lassen oder erzählen, wobei du Hilfe brauchst. Gemeinsam finden wir passende Informationen und nächste Schritte. Einige Funktionen werden noch weiterentwickelt.");
+ const visibleSections=[...document.querySelectorAll("#app > section")].filter(section=>!section.hidden);
+ const content=visibleSections.map(section=>readAloudText(section)).filter(Boolean).join(". ");
+ if(content){speakText(content,false);return;}
+ setVoiceStatus("Auf der aktuellen Ansicht wurde kein vorlesbarer Inhalt gefunden.");
 }
 function answerProfile(p,q){
  const aliases=[
