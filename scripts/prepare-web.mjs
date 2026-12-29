@@ -43,5 +43,10 @@ if (existsSync(resolve(root, "native-entry.js"))) {
   const nativeHtml = html.replace('<script src="app.js"></script>', '<script src="native-entry.js"></script>');
   if (nativeHtml === html) throw new Error("Could not switch native app entry point in index.html.");
   writeFileSync(htmlPath, nativeHtml);
+  const workerPath = resolve(webDir, "service-worker.js");
+  let worker = readFileSync(workerPath, "utf8");
+  worker = worker.replace('const CACHE = "access-pulse-v27";', 'const CACHE = "access-pulse-native-v1";');
+  worker = worker.replace('"./app.js",', '"./app.js",\n  "./native-entry.js",');
+  writeFileSync(workerPath, worker);
 }
 console.log("Prepared ACCESS PULSE web assets in ./www for Capacitor.");
