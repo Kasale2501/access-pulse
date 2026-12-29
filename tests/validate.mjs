@@ -53,7 +53,7 @@ console.log("ACCESS PULSE checks passed: syntax, 11 languages, translations, uni
 // Capacitor foundation must remain aligned and keep the original static app as source.
 const packageJson = JSON.parse(read("../package.json"));
 const capacitorConfig = JSON.parse(read("../capacitor.config.json"));
-assert.equal(packageJson.dependencies["@capacitor/core"], "9.0.0");
+assert.equal(packageJson.dependencies["@capacitor/core"], "8.7.2");
 assert.equal(packageJson.dependencies["@capacitor/android"], packageJson.dependencies["@capacitor/core"]);
 assert.equal(packageJson.dependencies["@capacitor/ios"], packageJson.dependencies["@capacitor/core"]);
 assert.equal(packageJson.devDependencies["@capacitor/cli"], packageJson.dependencies["@capacitor/core"]);
