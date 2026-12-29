@@ -66,15 +66,60 @@ async function loadPlaces() {
 
 const list = $("#places-list"), search = $("#search-input"), empty = $("#empty-state");
 let activeFilter = "alle";
+function getPlaceAccessibilityFacts(place) {
+  const items = (place.items || []).map(item => Array.isArray(item) ? item.join(" ") : (String(item.title || "") + " " + String(item.description || "")));
+  const text = items.join(" ").toLocaleLowerCase("de");
+  const has = pattern => pattern.test(text);
+  // Only explicit statements are positive evidence. Missing details stay unknown.
+  return {
+    stepFree: has(/ebenerdig/) && has(/mit dem rollstuhl erreichbar/),
+    wheelchairToilet: has(/rollstuhlgeeignete toilette/),
+    tactileInfo: has(/taktile objekte/) || has(/führungen zum anfassen/),
+    signLanguage: has(/führungen in deutscher gebärdensprache/) || has(/dgs-tour/),
+    quietSpace: null
+  };
+}
+function getPersonalNeeds() {
+  const ids = ["stepFree", "wheelchairToilet", "tactileInfo", "signLanguage", "quietSpace"];
+  const profile = {};
+  ids.forEach(id => { profile[id] = document.getElementById("need-" + id)?.checked === true; });
+  return profile;
+}
+function getMatchCopy(result) {
+  const lang = document.documentElement.lang || "de";
+  const words = lang === "de"
+    ? {title:"Abgleich mit deinen ausgewählten Anforderungen",met:"belegt erfüllt",unknown:"nicht bekannt / noch offen",notMet:"nicht erfüllt",none:"Du hast noch keine Anforderungen ausgewählt.",note:"Unbekannt bedeutet nicht, dass eine Einrichtung ungeeignet ist. Es fehlen lediglich belastbare Angaben."}
+    : {title:"Match with your selected requirements",met:"supported matches",unknown:"unknown / not yet documented",notMet:"not met",none:"You have not selected any requirements yet.",note:"Unknown does not mean unsuitable. Reliable information is simply not available yet."};
+  return {words, summary: result.total ? result.matched.length + " " + words.met + " · " + result.unknown.length + " " + words.unknown + (result.notMet.length ? " · " + result.notMet.length + " " + words.notMet : "") : words.none};
+}
+function renderProfileMatch(place) {
+  const target = document.getElementById("profile-match");
+  if (!target || !window.AccessPulseMatching) return;
+  const profile = getPersonalNeeds();
+  const result = window.AccessPulseMatching.evaluate(profile, getPlaceAccessibilityFacts(place));
+  if (!result.total) { target.hidden = true; target.innerHTML = ""; return; }
+  const copy = getMatchCopy(result);
+  target.hidden = false;
+  target.innerHTML = '<h3>' + copy.words.title + '</h3><p class="match-summary">' + escapeHtml(copy.summary) + '</p>' +
+    '<ul class="match-list">' + result.items.map(item => '<li class="match-' + item.status + '"><strong>' + escapeHtml(item.label) + '</strong><span>' +
+      (item.status === "met" ? "✓ " + copy.words.met : item.status === "not-met" ? "× " + copy.words.notMet : "? " + copy.words.unknown) +
+    '</span></li>').join("") + '</ul><p class="match-note">' + copy.words.note + '</p>';
+}
 function renderPlaces() {
   const q = search.value.trim().toLocaleLowerCase("de");
   const matches = places.filter(p => (activeFilter === "alle" || p.category === activeFilter) &&
     (p.name + " " + p.city + " " + p.categoryLabel).toLocaleLowerCase("de").includes(q));
-  list.innerHTML = matches.map(p => '<button class="place-card" type="button" data-place="' + escapeHtml(p.id) + '">' +
+  list.innerHTML = matches.map(p => {
+    const profile = getPersonalNeeds();
+    const result = window.AccessPulseMatching ? window.AccessPulseMatching.evaluate(profile, getPlaceAccessibilityFacts(p)) : {total:0};
+    const copy = result.total ? getMatchCopy(result) : null;
+    const matchLine = copy ? '<small class="match-mini">' + escapeHtml(copy.summary) + '</small>' : '';
+    return '<button class="place-card" type="button" data-place="' + escapeHtml(p.id) + '">' +
     '<span class="place-symbol" aria-hidden="true">' + escapeHtml(p.icon) + '</span><span class="place-info"><strong>' +
     escapeHtml(p.name) + '</strong><small>' + escapeHtml(p.city) + ' · ' + escapeHtml(p.categoryLabel) +
     '</small><small class="quality-mini"><i></i>' + escapeHtml(p.quality) +
-    '</small></span><span class="place-arrow" aria-hidden="true">›</span></button>').join("");
+    '</small>' + matchLine + '</span><span class="place-arrow" aria-hidden="true">›</span></button>';
+  }).join("");
   $("#result-count").textContent = matches.length + " " + (matches.length === 1 ? "Ort" : "Orte");
   empty.hidden = matches.length > 0;
 }
@@ -83,6 +128,7 @@ function showProfile(id) {
   const p = places.find(x => x.id === id);
   if (!p) return;
   $("#profile-name").textContent = p.name;
+  renderProfileMatch(p);
   $("#profile-location").textContent = p.city + " · " + p.categoryLabel;
   const status = $("#profile-status");
   status.textContent = p.quality || "Noch offen";
