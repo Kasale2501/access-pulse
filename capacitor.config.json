@@ -1,0 +1,10 @@
+{
+  "appId": "org.accesspulse.app",
+  "appName": "ACCESS PULSE",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "backgroundColor": "#f3f7fc",
+  "server": {
+    "androidScheme": "https"
+  }
+}
