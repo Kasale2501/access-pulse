@@ -380,7 +380,7 @@ function readCurrentPage(){
  const p=currentProfile();
  if(p){speakText([p.name+". "+p.city+". Informationsqualität: "+p.quality+".",p.description,...p.items.map(itemText),"Die Angaben sind nicht automatisch unabhängig vor Ort bestätigt."].join(" "));return;}
  if(!$("#report-form-section").hidden){speakText("Du bist im Formular zum Melden eines Hinweises. Ich sende nichts automatisch ab. Zum Absenden musst du die Schaltfläche bewusst betätigen.");return;}
- speakText("ACCESS PULSE. Eine Plattform für alle Menschen. Suche nach verfügbaren Orten weltweit, öffne Ortsprofile und frage mich nach Zugänglichkeit, Anreise, Toiletten oder Informationsqualität.");
+ speakText("ACCESS PULSE. Dein persönlicher Assistent für mehr Zugänglichkeit, Inklusion und Unterstützung im Alltag. Du kannst mir Fragen stellen, dir Dinge erklären lassen oder erzählen, wobei du Hilfe brauchst. Gemeinsam finden wir passende Informationen und nächste Schritte. Einige Funktionen werden noch weiterentwickelt.");
 }
 function answerProfile(p,q){
  const aliases=[
