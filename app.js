@@ -67,7 +67,11 @@ async function loadPlaces() {
 const list = $("#places-list"), search = $("#search-input"), empty = $("#empty-state");
 let activeFilter = "alle";
 function getPlaceAccessibilityFacts(place) {
-  const items = (place.items || []).map(item => Array.isArray(item) ? item.join(" ") : (String(item.title || "") + " " + String(item.description || "")));
+  const items = (place.items || []).filter(item => {
+    if (Array.isArray(item)) return true;
+    const source = String(item.sourceLabel || "").toLocaleLowerCase("de");
+    return item.independentlyVerified === true || /museum|offiziell|amtlich|quelle/.test(source);
+  }).map(item => Array.isArray(item) ? item.join(" ") : (String(item.title || "") + " " + String(item.description || "")));
   const text = items.join(" ").toLocaleLowerCase("de");
   const has = pattern => pattern.test(text);
   // Only explicit statements are positive evidence. Missing details stay unknown.
