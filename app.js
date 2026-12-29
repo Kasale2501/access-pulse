@@ -354,16 +354,30 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http"))
 let speechRecognition=null, isListening=false, listeningPaused=false, lastSpokenText="", lastSearchResults=[];
 function setVoiceStatus(t){if(voiceStatus)voiceStatus.textContent=t;}
 function speechLocale(){const code=document.getElementById("language-select")?.value||"de";return ({de:"de-DE",en:"en-US",es:"es-ES",fr:"fr-FR",pt:"pt-PT",zh:"zh-CN",ar:"ar-SA",hi:"hi-IN",tr:"tr-TR",ja:"ja-JP",ru:"ru-RU"})[code]||"de-DE";}
+function matchingSpeechVoice(locale=speechLocale()){
+  if(!("speechSynthesis" in window))return null;
+  const voices=window.speechSynthesis.getVoices();
+  const wanted=String(locale).toLowerCase();
+  const exact=voices.find(v=>String(v.lang||"").toLowerCase()===wanted);
+  if(exact)return exact;
+  const base=wanted.split("-")[0];
+  return voices.find(v=>String(v.lang||"").toLowerCase().split("-")[0]===base)||null;
+}
 function speakText(t,keep=assistantActive){
   const msg=String(t||"").trim(); if(!msg)return; lastSpokenText=msg;
-  if(!("speechSynthesis" in window)){setVoiceStatus("Audioausgabe wird nicht unterstützt.");return;}
+  if(!("speechSynthesis" in window)){setVoiceStatus("Audioausgabe wird von diesem Browser nicht unterstützt.");return;}
   window.speechSynthesis.cancel();
   if(speechRecognition&&isListening){try{speechRecognition.abort();}catch(_){} isListening=false;}
-  const u=new SpeechSynthesisUtterance(msg);u.lang=speechLocale();u.rate=.94;u.pitch=1;
+  const locale=speechLocale();
+  const u=new SpeechSynthesisUtterance(msg);u.lang=locale;u.rate=.94;u.pitch=1;
+  const voice=matchingSpeechVoice(locale);
+  if(voice)u.voice=voice;
   u.onstart=()=>setVoiceStatus(msg);
   u.onend=()=>{if(keep&&assistantActive)listenForNextTurn();};
   window.speechSynthesis.speak(u);
 }
+// Browser stellen ihre Stimmen teils erst nach dem Laden bereit.
+if("speechSynthesis" in window)window.speechSynthesis.addEventListener?.("voiceschanged",()=>{});
 function announceVoice(t,speak=true){setVoiceStatus(t);if(speak)speakText(t);}
 function stopVoice(){
   assistantActive=false;listeningPaused=false;if("speechSynthesis"in window)window.speechSynthesis.cancel();
@@ -459,7 +473,7 @@ async function startVoice(){
  }
  if(!window.isSecureContext){setVoiceStatus("Mikrofonzugriff benötigt HTTPS. Öffne ACCESS PULSE über die sichere https://-Adresse.");return;}
  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!Recognition){setVoiceStatus("Dein Browser stellt keine Spracheingabe bereit. Bitte nutze die aktuelle Google-Chrome-Version. Vorlesen kann weiterhin funktionieren.");return;}
+ if(!Recognition){setVoiceStatus("Dieser Browser stellt keine kompatible Spracheingabe bereit. Vorlesen kann weiterhin funktionieren. Bitte prüfe, ob eine aktuelle Browser-Version die Sprachsteuerung unterstützt.");return;}
  // SpeechRecognition muss möglichst direkt aus der Nutzeraktion starten.
  // Chrome fordert die Mikrofonfreigabe selbst an; ein vorgeschaltetes
  // getUserMedia-await kann die Browser-Aktivierung verlieren.
