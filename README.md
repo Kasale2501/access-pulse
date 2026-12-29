@@ -69,7 +69,8 @@ Die native App-Umstellung erfolgt zunächst getrennt vom öffentlichen `main`-St
 - `npm run cap:add:android` bzw. `npm run cap:add:ios` erzeugen die jeweiligen nativen Plattformprojekte lokal.
 - `npm run cap:sync` synchronisiert die Webdateien mit bereits angelegten nativen Projekten.
 - Der Workflow `ACCESS PULSE Android debug build` erstellt ausschließlich ein Debug-APK als kurzlebiges GitHub-Actions-Artefakt. Er veröffentlicht nichts im Play Store und signiert keine Release-Version.
-- Native Mikrofon-/Spracherkennung, Geräteberechtigungen, App-Icons, Offline-Verhalten und reale Gerätetests sind separate nächste Arbeitsschritte und gelten noch nicht als umgesetzt.
+- Native Spracheingabe über `@capacitor-community/speech-recognition` (8.0.0) und native Sprachausgabe über `@capacitor-community/text-to-speech` (8.0.2) sind in den Entwicklungszweig integriert. Beide Plugin-Versionen sind auf Capacitor 8 ausgerichtet. Die native Web-Einstiegsdatei wird mit esbuild erstellt; die öffentliche PWA bleibt beim bisherigen Browser-Code. Die echte Funktion muss noch im Android-Debug-Build und auf einem Smartphone geprüft werden. Die verfügbare Stimme und Sprache hängen vom installierten System-Sprachdienst ab.
+- iOS benötigt zusätzlich die in der Plugin-Dokumentation genannten Mikrofon- und Spracherkennungs-Hinweise in `Info.plist`; das wird vor einem iOS-Test ergänzt.
 
 Voraussetzungen gemäß Capacitor-Dokumentation: Node.js 22 oder höher; für Android Android Studio und Android SDK (API 36 für den aktuellen Build); für iOS macOS mit Xcode. Ein iOS-Build ist daher nicht auf einem gewöhnlichen Linux-Runner möglich.
 
