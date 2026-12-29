@@ -365,11 +365,17 @@ function matchingSpeechVoice(locale=speechLocale()){
 }
 function speakText(t,keep=assistantActive){
   const msg=String(t||"").trim(); if(!msg)return; lastSpokenText=msg;
+  const locale=speechLocale();
+  if(window.AccessPulseNativeSpeech){
+    window.AccessPulseNativeSpeech.speak({text:msg,lang:locale,rate:.96,pitch:1.0})
+      .then(()=>{setVoiceStatus(msg);if(keep&&assistantActive)listenForNextTurn();})
+      .catch(error=>setVoiceStatus("Sprachausgabe fehlgeschlagen: "+(error.message||"Bitte prüfe die installierte Gerätestimme.")));
+    return;
+  }
   if(!("speechSynthesis" in window)){setVoiceStatus("Audioausgabe wird von diesem Browser nicht unterstützt.");return;}
   window.speechSynthesis.cancel();
   if(speechRecognition&&isListening){try{speechRecognition.abort();}catch(_){} isListening=false;}
-  const locale=speechLocale();
-  const u=new SpeechSynthesisUtterance(msg);u.lang=locale;u.rate=.94;u.pitch=1;
+  const u=new SpeechSynthesisUtterance(msg);u.lang=locale;u.rate=.96;u.pitch=1.0;
   const voice=matchingSpeechVoice(locale);
   if(voice)u.voice=voice;
   u.onstart=()=>setVoiceStatus(msg);
@@ -380,12 +386,16 @@ function speakText(t,keep=assistantActive){
 function announceVoice(t,speak=true){setVoiceStatus(t);if(speak)speakText(t);}
 function stopVoice(){
   assistantActive=false;listeningPaused=false;if("speechSynthesis"in window)window.speechSynthesis.cancel();
+  if(window.AccessPulseNativeSpeech){window.AccessPulseNativeSpeech.stopSpeech();window.AccessPulseNativeSpeech.stopListening();}
   if(speechRecognition&&isListening){try{speechRecognition.abort();}catch(_){}}
   isListening=false;voiceStartButton.textContent="Sprachassistent starten";
   setVoiceStatus("Sprachassistent beendet. Die Mikrofonaufnahme ist gestoppt.");
 }
-function pauseVoice(){if("speechSynthesis"in window&&window.speechSynthesis.speaking){window.speechSynthesis.pause();setVoiceStatus("Vorlesen pausiert. Sage Weiter oder nutze die Schaltfläche.");}else setVoiceStatus("Gerade wird nichts vorgelesen.");}
-function resumeVoice(){if("speechSynthesis"in window&&window.speechSynthesis.paused)window.speechSynthesis.resume();else if(lastSpokenText)speakText(lastSpokenText);else announceVoice("Es gibt noch keinen Text zum Fortsetzen.");}
+function pauseVoice(){
+  if(window.AccessPulseNativeSpeech){window.AccessPulseNativeSpeech.stopSpeech();setVoiceStatus("Vorlesen pausiert. Beim Fortsetzen wird der aktuelle Text erneut vorgelesen.");return;}
+  if("speechSynthesis"in window&&window.speechSynthesis.speaking){window.speechSynthesis.pause();setVoiceStatus("Vorlesen pausiert. Sage Weiter oder nutze die Schaltfläche.");}else setVoiceStatus("Gerade wird nichts vorgelesen.");
+}
+function resumeVoice(){if(window.AccessPulseNativeSpeech&&lastSpokenText)speakText(lastSpokenText);else if("speechSynthesis"in window&&window.speechSynthesis.paused)window.speechSynthesis.resume();else if(lastSpokenText)speakText(lastSpokenText);else announceVoice("Es gibt noch keinen Text zum Fortsetzen.");}
 function currentProfile(){return $("#profil").hidden?null:places.find(p=>p.name===$("#profile-name").textContent)||null;}
 function norm(t){return String(t||"").toLocaleLowerCase("de-DE").replace(/[.,!?;:]/g," ").replace(/\s+/g," ").trim();}
 function itemText(x){return (Array.isArray(x)?x[0]:x.title)+". "+(Array.isArray(x)?x[1]:x.description)+". "+(Array.isArray(x)?"Angabe des Museums, nicht unabhängig vor Ort geprüft.":(x.sourceLabel||"Quellenstatus nicht angegeben")+".");}
@@ -447,6 +457,20 @@ function runVoiceCommand(raw){
 }
 function listenForNextTurn(){
  if(!assistantActive||listeningPaused||isListening||("speechSynthesis"in window&&window.speechSynthesis.speaking))return;
+ if(window.AccessPulseNativeSpeech){
+  isListening=true;setVoiceStatus("Mikrofon wird geöffnet. Bitte sprich nach dem Signal.");
+  window.AccessPulseNativeSpeech.listen(speechLocale()).then(text=>{
+   isListening=false;
+   if(!assistantActive)return;
+   if(text){setVoiceStatus("Erkannt: "+text);runVoiceCommand(text);}
+   else setVoiceStatus("Ich habe nichts verstanden. Du kannst es erneut versuchen.");
+   if(assistantActive&&!listeningPaused)window.setTimeout(listenForNextTurn,800);
+  }).catch(error=>{
+   isListening=false;assistantActive=false;voiceStartButton.textContent="Sprachassistent starten";
+   setVoiceStatus("Native Spracheingabe nicht verfügbar: "+(error.message||"Bitte prüfe die Sprachdienste des Geräts."));
+  });
+  return;
+ }
  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!window.isSecureContext){assistantActive=false;voiceStartButton.textContent="Sprachassistent starten";setVoiceStatus("Mikrofonzugriff benötigt eine sichere HTTPS-Verbindung.");return;}
  if(!R){assistantActive=false;voiceStartButton.textContent="Sprachassistent starten";setVoiceStatus("Dieser Browser unterstützt keine Spracheingabe. Vorlesen bleibt verfügbar.");return;}
@@ -468,6 +492,13 @@ async function startVoice(){
  if(assistantActive){
   if(!listeningPaused){listeningPaused=true;voiceStartButton.textContent="Zuhören fortsetzen";if(isListening&&speechRecognition){try{speechRecognition.stop();}catch(_){}}setVoiceStatus("Zuhören pausiert. Die Sprachausgabe kann weiter genutzt werden.");}
   else{listeningPaused=false;voiceStartButton.textContent="Zuhören pausieren";listenForNextTurn();}
+  return;
+ }
+ if(window.AccessPulseNativeSpeech){
+  assistantActive=true;listeningPaused=false;voiceStartButton.textContent="Zuhören pausieren";
+  setVoiceStatus("Native Sprachsteuerung wird vorbereitet. Bitte erlaube den Mikrofonzugriff.");
+  try{await window.AccessPulseNativeSpeech.prepare();listenForNextTurn();}
+  catch(error){assistantActive=false;voiceStartButton.textContent="Sprachassistent starten";setVoiceStatus("Sprachsteuerung konnte nicht gestartet werden: "+(error.message||"Bitte prüfe die Geräteeinstellungen."));}
   return;
  }
  if(!window.isSecureContext){setVoiceStatus("Mikrofonzugriff benötigt HTTPS. Öffne ACCESS PULSE über die sichere https://-Adresse.");return;}
