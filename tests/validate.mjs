@@ -88,3 +88,12 @@ assert.deepEqual(Array.from(sample.notMet), ["tactileInfo"]);
 const noProfile = matcher.evaluate({}, {stepFree:true});
 assert.equal(noProfile.total, 0, "No personal requirements must produce no ranking");
 console.log("ACCESS PULSE matching checks passed: matched, unknown, not-met and empty profile.");
+
+
+// Abschnittsweises Vorlesen und native TTS-Fallback müssen vorhanden bleiben.
+assert.ok(app.includes("function readAloudText"), "Section reader must extract readable section text");
+assert.ok(app.includes("function setupSectionReading"), "Static content sections must get individual read buttons");
+assert.ok(app.includes("addReadAloudButton(node"), "Dynamic place profile sections must get individual read buttons");
+assert.ok(app.includes("speakInBrowser"), "Native TTS failures must fall back to browser speech synthesis");
+assert.ok(app.includes("Read this section"), "Section reading must expose an accessible control label");
+console.log("ACCESS PULSE speech checks passed: section controls and browser TTS fallback.");
