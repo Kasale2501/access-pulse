@@ -1,9 +1,10 @@
-const CACHE = "access-pulse-v27";
+const CACHE = "access-pulse-v28";
 const APP_FILES = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
+  "./matching.js",
   "./i18n.js",
   "./manifest.webmanifest",
   "./assets/icon.svg",
