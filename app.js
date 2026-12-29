@@ -601,6 +601,29 @@ window.addEventListener("pagehide",()=>{assistantActive=false;if(speechRecogniti
  });
 })();
 
+/* Persönliche Anforderungen für den Ortsabgleich: lokale Speicherung, jederzeit änderbar. */
+(function setupPersonalNeeds(){
+  const ids = ["stepFree","wheelchairToilet","tactileInfo","signLanguage","quietSpace"];
+  const status = document.getElementById("needs-profile-status");
+  ids.forEach(id => {
+    const control = document.getElementById("need-" + id);
+    if (!control) return;
+    try { control.checked = localStorage.getItem("access-pulse-need-" + id) === "true"; } catch (_) {}
+    control.addEventListener("change", () => {
+      try { localStorage.setItem("access-pulse-need-" + id, String(control.checked)); } catch (_) {}
+      if (status) status.textContent = document.documentElement.lang === "de"
+        ? "Gespeichert – nur auf diesem Gerät. Du kannst deine Auswahl jederzeit ändern."
+        : "Saved on this device only. You can change your choices at any time.";
+      renderPlaces();
+      const profileName = document.getElementById("profile-name");
+      if (profileName && !document.getElementById("profil").hidden) {
+        const current = places.find(place => place.name === profileName.textContent);
+        if (current) renderProfileMatch(current);
+      }
+    });
+  });
+})();
+
 /* Startpunkte für Android-PWA-App-Verknüpfungen.
    Die Mikrofonaktivierung bleibt immer eine bewusste Nutzerhandlung. */
 (function handleLaunchMode(){
