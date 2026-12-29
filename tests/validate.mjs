@@ -15,7 +15,7 @@ assert.ok(app.indexOf("const voiceStatus =") < app.indexOf("function setupPerson
 assert.equal((app.match(/const voiceStatus\s*=/g) ?? []).length, 1, "Voice status must be declared exactly once");
 
 // JavaScript files must remain syntactically valid.
-for (const file of ["app.js", "i18n.js", "service-worker.js", "native-entry.js"]) {
+for (const file of ["app.js", "i18n.js", "service-worker.js", "native-entry.js", "matching.js"]) {
   execFileSync(process.execPath, ["--check", new URL("../" + file, import.meta.url).pathname]);
 }
 
@@ -69,3 +69,19 @@ assert.equal(capacitorConfig.appName, "ACCESS PULSE");
 assert.equal(capacitorConfig.webDir, "www");
 assert.equal(capacitorConfig.appId, "org.accesspulse.app");
 execFileSync(process.execPath, ["--check", new URL("../scripts/prepare-web.mjs", import.meta.url).pathname]);
+
+
+// Personal matching must distinguish supported, contradicted and unknown information.
+const vm = await import("node:vm");
+const matchingContext = { window: {} };
+vm.runInNewContext(read("../matching.js"), matchingContext);
+const matcher = matchingContext.window.AccessPulseMatching;
+assert.ok(matcher, "Matching module must expose its API");
+const sample = matcher.evaluate({stepFree:true,quietSpace:true,tactileInfo:true}, {stepFree:true,quietSpace:null,tactileInfo:false});
+assert.equal(sample.total, 3);
+assert.deepEqual(Array.from(sample.matched), ["stepFree"]);
+assert.deepEqual(Array.from(sample.unknown), ["quietSpace"]);
+assert.deepEqual(Array.from(sample.notMet), ["tactileInfo"]);
+const noProfile = matcher.evaluate({}, {stepFree:true});
+assert.equal(noProfile.total, 0, "No personal requirements must produce no ranking");
+console.log("ACCESS PULSE matching checks passed: matched, unknown, not-met and empty profile.");
