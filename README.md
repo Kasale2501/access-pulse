@@ -83,3 +83,5 @@ Die offizielle technische Anleitung: https://capacitorjs.com/docs
 - Die Vorlesefunktion muss auf Android-Geräten und in unterstützten Browsern praktisch getestet werden. Neben „Seite vorlesen“ muss jeder wichtige Inhaltsabschnitt einzeln vorlesbar sein. Fehlende oder nicht verfügbare Gerätestimmen müssen verständlich angezeigt werden.
 
 - Die Schaltfläche „Aktuelle Seite vorlesen“ liest den sichtbaren Seiteninhalt; zusätzliche Abschnittsschaltflächen ermöglichen gezieltes Anhören einzelner Inhaltsbereiche.
+
+- Android-Testbuild vom 29.12.2026: automatische Prüfungen und APK-Erstellung erfolgreich; der abschließende Build wird nach den letzten Vorlese-Korrekturen erneut ausgeführt.
