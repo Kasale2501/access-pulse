@@ -204,3 +204,29 @@ html[dir="rtl"] .hero-brand-lockup{direction:rtl}
 .match-note{font-size:10px;line-height:1.5;color:#526984;margin:11px 0 0}
 .match-mini{font-size:10px!important;line-height:1.4;color:#176b78;font-weight:700}
 @media(min-width:700px){.needs-profile{max-width:660px}.profile-match{padding:18px}}
+
+
+/* Abschnittsweises Vorlesen: sichtbar, gut antippbar und klar vom Hauptinhalt getrennt. */
+.read-section-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  margin: 0 0 12px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  font-size: .92rem;
+  line-height: 1.25;
+}
+.principle-card .read-section-button,
+.access-item .read-section-button,
+.profile-top .read-section-button,
+.quality-card .read-section-button,
+.source-note .read-section-button {
+  margin-top: 10px;
+  margin-bottom: 4px;
+}
+.read-section-button:focus-visible {
+  outline: 3px solid var(--accent, #2457a6);
+  outline-offset: 3px;
+}
