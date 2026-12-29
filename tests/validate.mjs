@@ -48,3 +48,16 @@ assert.equal(manifest.short_name, "Puls", "PWA short name should remain Puls");
 assert.equal(manifest.display, "standalone", "PWA should remain installable");
 
 console.log("ACCESS PULSE checks passed: syntax, 11 languages, translations, unique IDs and PWA shell.");
+
+
+// Capacitor foundation must remain aligned and keep the original static app as source.
+const packageJson = JSON.parse(read("../package.json"));
+const capacitorConfig = JSON.parse(read("../capacitor.config.json"));
+assert.equal(packageJson.dependencies["@capacitor/core"], "9.0.0");
+assert.equal(packageJson.dependencies["@capacitor/android"], packageJson.dependencies["@capacitor/core"]);
+assert.equal(packageJson.dependencies["@capacitor/ios"], packageJson.dependencies["@capacitor/core"]);
+assert.equal(packageJson.devDependencies["@capacitor/cli"], packageJson.dependencies["@capacitor/core"]);
+assert.equal(capacitorConfig.appName, "ACCESS PULSE");
+assert.equal(capacitorConfig.webDir, "www");
+assert.equal(capacitorConfig.appId, "org.accesspulse.app");
+execFileSync(process.execPath, ["--check", new URL("../scripts/prepare-web.mjs", import.meta.url).pathname]);
