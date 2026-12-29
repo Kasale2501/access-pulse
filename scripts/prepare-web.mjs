@@ -1,4 +1,5 @@
-import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { build } from "esbuild";
 import { resolve } from "node:path";
 
 const root = process.cwd();
@@ -26,4 +27,21 @@ if (existsSync(resolve(root, "assets"))) {
   cpSync(resolve(root, "assets"), resolve(webDir, "assets"), { recursive: true });
 }
 
+// Bundle native Capacitor plugins only into the native web package. The public PWA
+// continues loading the original app.js without native dependencies.
+if (existsSync(resolve(root, "native-entry.js"))) {
+  await build({
+    entryPoints: [resolve(root, "native-entry.js")],
+    bundle: true,
+    platform: "browser",
+    format: "iife",
+    target: ["es2020"],
+    outfile: resolve(webDir, "native-entry.js")
+  });
+  const htmlPath = resolve(webDir, "index.html");
+  const html = readFileSync(htmlPath, "utf8");
+  const nativeHtml = html.replace('<script src="app.js"></script>', '<script src="native-entry.js"></script>');
+  if (nativeHtml === html) throw new Error("Could not switch native app entry point in index.html.");
+  writeFileSync(htmlPath, nativeHtml);
+}
 console.log("Prepared ACCESS PULSE web assets in ./www for Capacitor.");
