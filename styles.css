@@ -185,3 +185,22 @@ html[dir="rtl"] .hero-brand-lockup{direction:rtl}
 .principles-status{max-width:620px;margin:14px auto 0;padding:11px 13px;border-left:3px solid #38a9bb;background:#edf7fa;color:#4f687f;font-size:10px;line-height:1.6}
 @media(min-width:620px){.principles-section{padding:40px 32px}.principles-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}.principle-card{padding:16px 14px}.principle-card p{font-size:10px}}
 @media(min-width:700px){.principles-section{padding-left:42px;padding-right:42px}}
+
+/* ACCESS PULSE: persönliche Anforderungen und nachvollziehbarer Ortsabgleich. */
+.needs-profile{margin-top:15px;padding-top:13px;border-top:1px solid #dce8f3}
+.needs-profile h3{margin:0 0 7px;font:800 14px/1.35 Manrope,sans-serif;color:#173b69}
+.needs-profile>p{font-size:11px;line-height:1.55;color:#526984}
+.needs-list{margin-top:8px}
+.needs-list label{min-height:42px}
+.profile-match{margin:18px 0;padding:16px;border:1px solid #cfe2ee;border-radius:15px;background:#f5fafc}
+.profile-match h3{margin:0 0 8px;font-size:15px;color:#153a70}
+.match-summary{font-size:12px;font-weight:800;color:#176b78;margin:0 0 10px}
+.match-list{list-style:none;padding:0;margin:0;display:grid;gap:7px}
+.match-list li{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:9px 10px;border-radius:9px;background:#fff;font-size:11px}
+.match-list li span{font-weight:700;text-align:right}
+.match-met span{color:#176b78}
+.match-unknown span{color:#80651c}
+.match-not-met span{color:#a43d3d}
+.match-note{font-size:10px;line-height:1.5;color:#526984;margin:11px 0 0}
+.match-mini{font-size:10px!important;line-height:1.4;color:#176b78;font-weight:700}
+@media(min-width:700px){.needs-profile{max-width:660px}.profile-match{padding:18px}}
