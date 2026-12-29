@@ -15,7 +15,7 @@ assert.ok(app.indexOf("const voiceStatus =") < app.indexOf("function setupPerson
 assert.equal((app.match(/const voiceStatus\s*=/g) ?? []).length, 1, "Voice status must be declared exactly once");
 
 // JavaScript files must remain syntactically valid.
-for (const file of ["app.js", "i18n.js", "service-worker.js"]) {
+for (const file of ["app.js", "i18n.js", "service-worker.js", "native-entry.js"]) {
   execFileSync(process.execPath, ["--check", new URL("../" + file, import.meta.url).pathname]);
 }
 
@@ -57,6 +57,14 @@ assert.equal(packageJson.dependencies["@capacitor/core"], "8.7.2");
 assert.equal(packageJson.dependencies["@capacitor/android"], packageJson.dependencies["@capacitor/core"]);
 assert.equal(packageJson.dependencies["@capacitor/ios"], packageJson.dependencies["@capacitor/core"]);
 assert.equal(packageJson.devDependencies["@capacitor/cli"], packageJson.dependencies["@capacitor/core"]);
+assert.equal(packageJson.dependencies["@capacitor-community/speech-recognition"], "8.0.0");
+assert.equal(packageJson.dependencies["@capacitor-community/text-to-speech"], "8.0.2");
+assert.equal(packageJson.devDependencies.esbuild, "0.28.2");
+const nativeEntry = read("../native-entry.js");
+assert.ok(nativeEntry.includes("@capacitor-community/speech-recognition"));
+assert.ok(nativeEntry.includes("@capacitor-community/text-to-speech"));
+assert.ok(app.includes("window.AccessPulseNativeSpeech"), "App must use the native speech bridge when available");
+assert.ok(read("../scripts/prepare-web.mjs").includes("native-entry.js"), "Native build must bundle the Capacitor speech entry point");
 assert.equal(capacitorConfig.appName, "ACCESS PULSE");
 assert.equal(capacitorConfig.webDir, "www");
 assert.equal(capacitorConfig.appId, "org.accesspulse.app");
