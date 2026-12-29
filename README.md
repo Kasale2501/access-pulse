@@ -76,3 +76,8 @@ Die native App-Umstellung erfolgt zunächst getrennt vom öffentlichen `main`-St
 Voraussetzungen gemäß Capacitor-Dokumentation: Node.js 22 oder höher; für Android Android Studio und Android SDK (API 36 für den aktuellen Build); für iOS macOS mit Xcode. Ein iOS-Build ist daher nicht auf einem gewöhnlichen Linux-Runner möglich.
 
 Die offizielle technische Anleitung: https://capacitorjs.com/docs
+
+
+## Verbindliche Punkte vor dem fertigen Produkt
+- Das Zeppelin-Museum ist ausschließlich ein Musterprofil für den Bodensee-Testpiloten. Vor einer allgemeinen Veröffentlichung müssen feste Testdaten, museumsspezifische Texte, Pilot-/Testkennzeichnungen und der direkte Beispiel-Link vollständig aus der Produktoberfläche entfernt bzw. durch echte, dynamisch geladene Ortsdaten ersetzt werden. Die allgemeinen Kategorien (z. B. Museum, Freizeit, Service) bleiben bestehen.
+- Die Vorlesefunktion muss auf Android-Geräten und in unterstützten Browsern praktisch getestet werden. Neben „Seite vorlesen“ muss jeder wichtige Inhaltsabschnitt einzeln vorlesbar sein. Fehlende oder nicht verfügbare Gerätestimmen müssen verständlich angezeigt werden.
