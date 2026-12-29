@@ -11,13 +11,13 @@
   <title>ACCESS PULSE – Dein persönlicher Assistent</title>
 </head>
 <body>
-  <a class="skip-link" href="#app">Zum Inhalt springen</a>
+  <a class="skip-link" href="#app" data-i18n="skip">Zum Inhalt springen</a>
   <header class="topbar">
     <a class="brand" href="#start" aria-label="ACCESS PULSE Startseite">
       <img class="brand-logo" src="assets/access-pulse-logo.svg" alt="" aria-hidden="true">
       <span>ACCESS <b>PULSE</b></span>
     </a>
-    <label class="language-control"><span data-i18n="languageLabel">Sprache</span><select id="language-select" aria-label="Choose language"><option value="de">Deutsch</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="pt">Português</option><option value="zh">中文</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="tr">Türkçe</option><option value="ja">日本語</option><option value="ru">Русский</option></select></label>
+    <label class="language-control"><span data-i18n="languageLabel">Sprache</span><select id="language-select" aria-label="Choose language"><option value="de">Deutsch</option><option value="en">English</option><option value="fr">Français</option><option value="nl">Nederlands</option><option value="pl">Polski</option><option value="cs">Čeština</option><option value="da">Dansk</option><option value="lb">Lëtzebuergesch</option><option value="it">Italiano</option></select></label>
   </header>
 
 
@@ -36,23 +36,23 @@
         <a class="hero-secondary-link" href="#orte" data-i18n="explorePilot">Pilotprojekt ansehen</a>
       </div>
       <div class="hero-note" data-i18n="heroPromise">Eine Plattform. Alle Menschen. Gleiche Möglichkeiten.</div>
-      <div class="assistant-shortcuts" aria-label="Schnelleinstiege">
+      <div class="assistant-shortcuts" aria-label="Schnelleinstiege" data-i18n-aria="quickLinks">
         <a class="assistant-shortcut" href="#orte"><span aria-hidden="true">⌕</span><strong data-i18n="shortcutFind">Etwas finden</strong><small data-i18n="shortcutFindHint">Orte und Angebote im Pilotprojekt</small></a>
         <a class="assistant-shortcut" href="#vertrauen"><span aria-hidden="true">✓</span><strong data-i18n="shortcutUnderstand">Informationen verstehen</strong><small data-i18n="shortcutUnderstandHint">Quellen und Prüfstand erkennen</small></a>
         <a class="assistant-shortcut" href="#melden"><span aria-hidden="true">＋</span><strong data-i18n="shortcutImprove">Etwas verbessern</strong><small data-i18n="shortcutImproveHint">Einen Hinweis weitergeben</small></a>
       </div>
-        <section class="voice-panel" aria-label="Sprachbedienung">
+        <section class="voice-panel" aria-label="Sprachbedienung" data-i18n-aria="voicePanel">
     <div class="voice-actions">
       
-      <button id="read-page" class="secondary-button" type="button">Aktuelle Seite vorlesen</button>
-      <button id="voice-pause" class="secondary-button" type="button">Vorlesen pausieren</button>
-      <button id="voice-resume" class="secondary-button" type="button">Weiter vorlesen</button>
-      <button id="voice-stop" class="secondary-button" type="button">Sprachassistent stoppen</button>
+      <button id="read-page" class="secondary-button" type="button" data-i18n="readPage">Aktuelle Seite vorlesen</button>
+      <button id="voice-pause" class="secondary-button" type="button" data-i18n="pauseReading">Vorlesen pausieren</button>
+      <button id="voice-resume" class="secondary-button" type="button" data-i18n="resumeReading">Weiter vorlesen</button>
+      <button id="voice-stop" class="secondary-button" type="button" data-i18n="stopAssistant">Sprachassistent stoppen</button>
     </div>
-    <p id="voice-status" role="status" aria-live="polite">Sprachfunktionen sind bereit. Das Mikrofon wird erst nach deiner Aktivierung verwendet.</p>
+    <p id="voice-status" role="status" aria-live="polite" data-i18n="voiceReady">Sprachfunktionen sind bereit. Das Mikrofon wird erst nach deiner Aktivierung verwendet.</p>
     <p class="voice-hint" data-i18n="languageCoverage">Die Sprachwahl übersetzt derzeit Teile der Oberfläche. Sprachsteuerung und Ortsinhalte sind noch nicht in allen Sprachen verfügbar.</p>
-    <p class="voice-hint">Datenschutz: ACCESS PULSE speichert keine Audioaufnahmen. Je nach Browser und Gerät kann die Spracherkennung über einen externen Sprachdienst verarbeitet werden. Aktiviere sie nur, wenn du damit einverstanden bist.</p>
-    <p class="voice-hint">Du kannst Fragen stellen, zum Beispiel: „Suche ein Museum“, „Was gibt es zur Toilette?“, „Welche Angaben sind bestätigt?“, „Lies die Anreise vor“, „Öffne den ersten Ort“, „Wiederhole das“ oder „Zurück“. Das Mikrofon wird nur nach deinem Start aktiviert.</p>
+    <p class="voice-hint" data-i18n="voicePrivacy">Datenschutz: ACCESS PULSE speichert keine Audioaufnahmen. Je nach Browser und Gerät kann die Spracherkennung über einen externen Sprachdienst verarbeitet werden. Aktiviere sie nur, wenn du damit einverstanden bist.</p>
+    <p class="voice-hint" data-i18n="voiceExamples">Du kannst Fragen stellen, zum Beispiel: „Suche ein Museum“, „Was gibt es zur Toilette?“, „Welche Angaben sind bestätigt?“, „Lies die Anreise vor“, „Öffne den ersten Ort“, „Wiederhole das“ oder „Zurück“. Das Mikrofon wird nur nach deinem Start aktiviert.</p>
   </section>
       <details class="personal-settings" id="support-settings">
         <summary data-i18n="supportSettingsTitle">Meine Unterstützung einstellen</summary>
@@ -87,28 +87,28 @@
 
     <section class="principles-section" id="puls-prinzipien" aria-labelledby="principles-title">
       <div class="principles-intro">
-        <p class="eyebrow dark">WAS PULS AUSMACHT</p>
-        <h2 id="principles-title">Der Mensch. Nicht die Schublade.</h2>
-        <p>Jeder Mensch ist anders. PULS soll zuhören, persönliche Wünsche berücksichtigen und Unterstützung daran ausrichten, was für den einzelnen Menschen wirklich hilfreich ist.</p>
+        <p class="eyebrow dark" data-i18n="principlesEyebrow">WAS PULS AUSMACHT</p>
+        <h2 id="principles-title" data-i18n="principlesTitle">Der Mensch. Nicht die Schublade.</h2>
+        <p data-i18n="principlesIntro">Jeder Mensch ist anders. PULS soll zuhören, persönliche Wünsche berücksichtigen und Unterstützung daran ausrichten, was für den einzelnen Menschen wirklich hilfreich ist.</p>
       </div>
       <div class="principles-grid">
         <article class="principle-card">
           <span class="principle-icon" aria-hidden="true">◎</span>
-          <h3>Du bestimmst, was zählt.</h3>
-          <p>Deine Bedürfnisse, Interessen und Ziele sind wichtiger als ein Etikett oder eine Diagnose. PULS soll nicht pauschal urteilen.</p>
+          <h3 data-i18n="principleChoiceTitle">Du bestimmst, was zählt.</h3>
+          <p data-i18n="principleChoiceText">Deine Bedürfnisse, Interessen und Ziele sind wichtiger als ein Etikett oder eine Diagnose. PULS soll nicht pauschal urteilen.</p>
         </article>
         <article class="principle-card">
           <span class="principle-icon" aria-hidden="true">⌑</span>
-          <h3>Deine Daten bleiben privat.</h3>
-          <p>Persönliche Angaben sind freiwillig. Sie sollen nur dann für individuellere Unterstützung genutzt werden, wenn du das ausdrücklich möchtest. Die allgemeinen Funktionen bleiben auch ohne persönliches Profil nutzbar.</p>
+          <h3 data-i18n="principlePrivacyTitle">Deine Daten bleiben privat.</h3>
+          <p data-i18n="principlePrivacyText">Persönliche Angaben sind freiwillig. Sie sollen nur dann für individuellere Unterstützung genutzt werden, wenn du das ausdrücklich möchtest. Die allgemeinen Funktionen bleiben auch ohne persönliches Profil nutzbar.</p>
         </article>
         <article class="principle-card">
           <span class="principle-icon" aria-hidden="true">＋</span>
-          <h3>Unterstützung, keine Behandlung.</h3>
-          <p>ACCESS PULSE ist kein Arzt, keine Diagnose-App und kein Ersatz für medizinische Beratung. PULS hilft beim Orientieren und beim Finden verständlicher Informationen.</p>
+          <h3 data-i18n="principleSupportTitle">Unterstützung, keine Behandlung.</h3>
+          <p data-i18n="principleSupportText">ACCESS PULSE ist kein Arzt, keine Diagnose-App und kein Ersatz für medizinische Beratung. PULS hilft beim Orientieren und beim Finden verständlicher Informationen.</p>
         </article>
       </div>
-      <p class="principles-status">Diese Leitlinien beschreiben das Ziel der Weiterentwicklung. Die persönliche Assistenz und die dazugehörigen Datenschutzfunktionen sind noch nicht vollständig umgesetzt.</p>
+      <p class="principles-status" data-i18n="principlesStatus">Diese Leitlinien beschreiben das Ziel der Weiterentwicklung. Die persönliche Assistenz und die dazugehörigen Datenschutzfunktionen sind noch nicht vollständig umgesetzt.</p>
     </section>
 
     <section class="search-section" id="orte">
@@ -119,23 +119,23 @@
       <p class="pilot-intro" data-i18n="pilotIntro">Das Zeppelin Museum ist hier nur ein Musterprofil für technische Tests. Es ist nicht das Ziel oder der Schwerpunkt von ACCESS PULSE.</p>
       <label class="searchbox">
         <span aria-hidden="true">⌕</span>
-        <input id="search-input" type="search" aria-label="Orte nach Name, Stadt oder Einrichtung suchen" placeholder="Im Pilotprojekt suchen" data-i18n-placeholder="searchPlaceholder" autocomplete="off">
-        <button id="clear-search" class="clear-search" type="button" aria-label="Suche löschen" hidden>×</button>
+        <input id="search-input" type="search" aria-label="Orte nach Name, Stadt oder Einrichtung suchen" data-i18n-aria="searchAria" placeholder="Im Pilotprojekt suchen" data-i18n-placeholder="searchPlaceholder" autocomplete="off">
+        <button id="clear-search" class="clear-search" type="button" aria-label="Suche löschen" data-i18n-aria="clearSearch" hidden>×</button>
       </label>
-      <div class="filter-row" role="group" aria-label="Orte nach Kategorie filtern">
+      <div class="filter-row" role="group" aria-label="Orte nach Kategorie filtern" data-i18n-aria="filterPlaces">
         <button class="filter-chip active" data-filter="alle" type="button" data-i18n="allPlaces">Alle Orte</button>
         <button class="filter-chip" data-filter="museum" type="button" data-i18n="museums">Museen</button>
         <button class="filter-chip" data-filter="freizeit" type="button" data-i18n="leisure">Freizeit</button>
         <button class="filter-chip" data-filter="service" type="button" data-i18n="services">Services</button>
       </div>
       <div id="places-list" class="places-list" aria-live="polite"></div>
-      <p class="empty-state" id="empty-state" hidden>Keine passenden Orte gefunden. Prüfe deine Eingabe oder entferne den Filter.</p>
+      <p class="empty-state" id="empty-state" hidden data-i18n="emptyState">Keine passenden Orte gefunden. Prüfe deine Eingabe oder entferne den Filter.</p>
     </section>
 
     <section class="trust-section" id="vertrauen">
       <div class="trust-icon" aria-hidden="true">✓</div>
       <div>
-        <p class="eyebrow dark">UNSER ANSPRUCH</p>
+        <p class="eyebrow dark" data-i18n="trustEyebrow">UNSER ANSPRUCH</p>
         <h2 data-i18n="trustHeading">Informationen mit Einordnung.</h2>
         <p data-i18n="trustCopy">ACCESS PULSE macht sichtbar, woher Angaben stammen, wann sie geprüft wurden und wie verlässlich sie sind.</p>
         <span class="text-link" data-i18n="trustFootnote">Diese Transparenz gilt auch für spätere Angebote und Empfehlungen.</span>
@@ -150,21 +150,21 @@
     </section>
 
     <section class="report-form-section" id="report-form-section" hidden>
-      <div class="section-heading"><div><p class="eyebrow dark">RÜCKMELDUNG</p><h2 data-i18n="sendReport">Hinweis senden</h2></div><button id="close-report" class="icon-button" aria-label="Formular schließen" type="button">×</button></div>
+      <div class="section-heading"><div><p class="eyebrow dark" data-i18n="reportEyebrowForm">RÜCKMELDUNG</p><h2 data-i18n="sendReport">Hinweis senden</h2></div><button id="close-report" class="icon-button" aria-label="Formular schließen" data-i18n-aria="closeForm" type="button">×</button></div>
       <form id="report-form">
-        <label>Betroffener Ort<input name="place" id="report-place" required placeholder="Name des Ortes"></label>
-        <label>Was möchtest du melden?
+        <label><span data-i18n="reportPlace">Betroffener Ort</span><input name="place" id="report-place" required placeholder="Name des Ortes" data-i18n-placeholder="placeNamePlaceholder"></label>
+        <label><span data-i18n="reportType">Was möchtest du melden?</span>
           <select name="type" required>
-            <option value="">Bitte auswählen</option>
-            <option>Information ist veraltet</option>
-            <option>Information ist falsch</option>
-            <option>Neue Information zur Zugänglichkeit</option>
-            <option>Sonstiger Hinweis</option>
+            <option value="" data-i18n="chooseOption">Bitte auswählen</option>
+            <option value="Information ist veraltet" data-i18n="reportOutdated">Information ist veraltet</option>
+            <option value="Information ist falsch" data-i18n="reportIncorrect">Information ist falsch</option>
+            <option value="Neue Information zur Zugänglichkeit" data-i18n="reportNewAccess">Neue Information zur Zugänglichkeit</option>
+            <option value="Sonstiger Hinweis" data-i18n="reportOther">Sonstiger Hinweis</option>
           </select>
         </label>
-        <label>Beschreibung<textarea name="message" rows="4" required placeholder="Beschreibe möglichst konkret, was du beobachtet hast."></textarea></label>
-        <button class="primary-button full" type="submit">Hinweis senden <span aria-hidden="true">→</span></button>
-        <p class="form-help">Dein Hinweis wird an ACCESS PULSE übermittelt und zunächst zur Prüfung gespeichert. Bitte gib keine sensiblen persönlichen Daten ein.</p>
+        <label><span data-i18n="reportDescription">Beschreibung</span><textarea name="message" rows="4" required placeholder="Beschreibe möglichst konkret, was du beobachtet hast." data-i18n-placeholder="reportDescriptionPlaceholder"></textarea></label>
+        <button class="primary-button full" type="submit"><span data-i18n="reportSubmit">Hinweis senden</span> <span aria-hidden="true">→</span></button>
+        <p class="form-help" data-i18n="reportHelp">Dein Hinweis wird an ACCESS PULSE übermittelt und zunächst zur Prüfung gespeichert. Bitte gib keine sensiblen persönlichen Daten ein.</p>
       </form>
       <div id="report-result" class="notice" hidden></div>
     </section>
@@ -172,41 +172,41 @@
 
     <section class="admin-view" id="verwaltung" hidden aria-labelledby="admin-title">
       <div class="section-heading">
-        <div><p class="eyebrow dark">GESCHÜTZTER BEREICH</p><h2 id="admin-title" tabindex="-1">ACCESS PULSE Verwaltung</h2></div>
-        <button id="admin-back" class="icon-button" type="button" aria-label="Zur Startseite">×</button>
+        <div><p class="eyebrow dark" data-i18n="adminArea">GESCHÜTZTER BEREICH</p><h2 id="admin-title" tabindex="-1" data-i18n="adminTitle">ACCESS PULSE Verwaltung</h2></div>
+        <button id="admin-back" class="icon-button" type="button" aria-label="Zur Startseite" data-i18n-aria="backHome">×</button>
       </div>
       <form id="admin-login-form" class="admin-login">
-        <p>Bitte melde dich mit deinem bestätigten Administratorkonto an.</p>
-        <label>E-Mail-Adresse<input id="admin-email" name="email" type="email" autocomplete="username" required></label>
-        <label>Passwort<input id="admin-password" name="password" type="password" autocomplete="current-password" required></label>
-        <button class="primary-button full" type="submit">Sicher anmelden <span aria-hidden="true">→</span></button>
+        <p data-i18n="adminLoginIntro">Bitte melde dich mit deinem bestätigten Administratorkonto an.</p>
+        <label><span data-i18n="email">E-Mail-Adresse</span><input id="admin-email" name="email" type="email" autocomplete="username" required></label>
+        <label><span data-i18n="password">Passwort</span><input id="admin-password" name="password" type="password" autocomplete="current-password" required></label>
+        <button class="primary-button full" type="submit"><span data-i18n="adminLogin">Sicher anmelden</span> <span aria-hidden="true">→</span></button>
         <p id="admin-login-result" class="admin-message" role="status" aria-live="polite"></p>
       </form>
       <div id="admin-dashboard" hidden>
         <div class="admin-toolbar">
-          <p id="admin-account-label" class="muted">Angemeldet</p>
+          <p id="admin-account-label" class="muted" data-i18n="signedIn">Angemeldet</p>
           <div>
-            <button id="admin-refresh" class="secondary-button" type="button">Aktualisieren</button>
-            <button id="admin-logout" class="secondary-button" type="button">Abmelden</button>
+            <button id="admin-refresh" class="secondary-button" type="button" data-i18n="refresh">Aktualisieren</button>
+            <button id="admin-logout" class="secondary-button" type="button" data-i18n="logout">Abmelden</button>
           </div>
         </div>
-        <h3>Eingegangene Hinweise</h3>
+        <h3 data-i18n="incomingReports">Eingegangene Hinweise</h3>
         <div id="admin-reports" class="admin-reports" aria-live="polite"></div>
         <p id="admin-reports-result" class="admin-message" role="status" aria-live="polite"></p>
       </div>
-      <button id="admin-return" class="back-link" type="button">← Zurück zur öffentlichen App</button>
+      <button id="admin-return" class="back-link" type="button" data-i18n="backPublic">← Zurück zur öffentlichen App</button>
     </section>
 
     <section class="profile-view" id="profil" hidden aria-labelledby="profile-name">
       <button class="back-link" id="back-to-places" type="button">← Zurück zu den Orten</button>
       <div class="profile-top">
-        <p class="eyebrow dark">ORTSPROFIL · PILOTREGION</p>
+        <p class="eyebrow dark" data-i18n="profileEyebrow">ORTSPROFIL · PILOTREGION</p>
         <h2 id="profile-name" tabindex="-1">Zeppelin Museum Friedrichshafen</h2>
         <p id="profile-location" class="muted">Friedrichshafen · Museum</p>
         <span class="status-pill status-open" id="profile-status">Noch offen</span>
       </div>
       <div class="quality-card">
-        <div class="quality-header"><span>INFORMATIONSQUALITÄT</span><strong id="quality-label">Noch nicht bewertet</strong></div>
+        <div class="quality-header"><span data-i18n="qualityHeading">INFORMATIONSQUALITÄT</span><strong id="quality-label">Noch nicht bewertet</strong></div>
         <p id="quality-description">Für dieses Musterprofil liegen noch keine ausreichend geprüften Angaben zur Zugänglichkeit vor.</p>
         <div class="quality-legend">
           <span><i class="dot verified"></i> Geprüft</span>
@@ -215,10 +215,10 @@
         </div>
       </div>
       <section class="profile-match" id="profile-match" aria-live="polite" hidden></section>
-      <h3>Zugänglichkeitsinformationen</h3>
+      <h3 data-i18n="accessibilityInfo">Zugänglichkeitsinformationen</h3>
       <div id="accessibility-items" class="access-list"></div>
-      <div class="source-note"><strong>Transparenz:</strong> Nicht erhobene oder nicht bestätigte Informationen werden ausdrücklich als offen angezeigt. Es werden keine Eigenschaften des Ortes unterstellt.</div>
-      <button class="secondary-button full" id="report-this-place" type="button">Angaben zu diesem Ort melden</button>
+      <div class="source-note"><strong data-i18n="sourceTransparency">Transparenz:</strong> Nicht erhobene oder nicht bestätigte Informationen werden ausdrücklich als offen angezeigt. Es werden keine Eigenschaften des Ortes unterstellt.</div>
+      <button class="secondary-button full" id="report-this-place" type="button" data-i18n="reportPlaceButton">Angaben zu diesem Ort melden</button>
     </section>
   </main>
 
