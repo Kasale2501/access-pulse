@@ -64,13 +64,13 @@ Noch keine Lizenz festgelegt.
 
 Die native App-Umstellung erfolgt zunächst getrennt vom öffentlichen `main`-Stand im Branch `feature/capacitor-foundation`. Der bestehende Web-/PWA-Betrieb bleibt davon unberührt.
 
-- Capacitor 9 ist als plattformübergreifende Laufzeit für Android und iOS vorgesehen.
+- Capacitor 8.7.2 (stabile Version) ist als plattformübergreifende Laufzeit für Android und iOS vorgesehen.
 - Die vorhandene statische Web-App wird mit `npm run prepare:web` nach `www/` kopiert; die Originaldateien im Projektstamm bleiben die Quelle für GitHub Pages.
 - `npm run cap:add:android` bzw. `npm run cap:add:ios` erzeugen die jeweiligen nativen Plattformprojekte lokal.
 - `npm run cap:sync` synchronisiert die Webdateien mit bereits angelegten nativen Projekten.
 - Der Workflow `ACCESS PULSE Android debug build` erstellt ausschließlich ein Debug-APK als kurzlebiges GitHub-Actions-Artefakt. Er veröffentlicht nichts im Play Store und signiert keine Release-Version.
 - Native Mikrofon-/Spracherkennung, Geräteberechtigungen, App-Icons, Offline-Verhalten und reale Gerätetests sind separate nächste Arbeitsschritte und gelten noch nicht als umgesetzt.
 
-Voraussetzungen gemäß Capacitor-Dokumentation: Node.js 24 oder höher; für Android Android Studio und Android SDK; für iOS macOS mit Xcode. Ein iOS-Build ist daher nicht auf einem gewöhnlichen Linux-Runner möglich.
+Voraussetzungen gemäß Capacitor-Dokumentation: Node.js 22 oder höher; für Android Android Studio und Android SDK (API 36 für den aktuellen Build); für iOS macOS mit Xcode. Ein iOS-Build ist daher nicht auf einem gewöhnlichen Linux-Runner möglich.
 
 Die offizielle technische Anleitung: https://capacitorjs.com/docs
