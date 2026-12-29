@@ -376,8 +376,7 @@ function speakText(t,keep=assistantActive){
   u.onend=()=>{if(keep&&assistantActive)listenForNextTurn();};
   window.speechSynthesis.speak(u);
 }
-// Browser stellen ihre Stimmen teils erst nach dem Laden bereit.
-if("speechSynthesis" in window)window.speechSynthesis.addEventListener?.("voiceschanged",()=>{});
+
 function announceVoice(t,speak=true){setVoiceStatus(t);if(speak)speakText(t);}
 function stopVoice(){
   assistantActive=false;listeningPaused=false;if("speechSynthesis"in window)window.speechSynthesis.cancel();
