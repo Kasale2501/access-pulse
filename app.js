@@ -150,6 +150,10 @@ function showProfile(id) {
       '</strong><small>' + escapeHtml(description) + '</small><span class="access-status">' +
       escapeHtml(sourceLabel) + '</span></div></div>';
   }).join("");
+  document.querySelectorAll("#profil .profile-top,#profil .quality-card,#profil .access-item,#profil .source-note").forEach((node,index)=>{
+    const heading=node.querySelector("h2,h3,strong");
+    addReadAloudButton(node,heading?.innerText||("Ortsinformation "+(index+1)));
+  });
   const checked = p.sourceCheckedAt ? new Date(p.sourceCheckedAt + "T00:00:00").toLocaleDateString("de-DE") : "nicht angegeben";
   const source = p.sourceUrl ? '<a href="' + escapeHtml(p.sourceUrl) + '" target="_blank" rel="noopener noreferrer">Quelle öffnen</a>' : "Keine externe Quelle hinterlegt";
   $(".source-note").innerHTML = "<strong>Quelle und Einordnung:</strong> " + escapeHtml(p.description) +
@@ -416,21 +420,35 @@ function matchingSpeechVoice(locale=speechLocale()){
 function speakText(t,keep=assistantActive){
   const msg=String(t||"").trim(); if(!msg)return; lastSpokenText=msg;
   const locale=speechLocale();
+  const speakInBrowser=()=>{
+    if(!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined"){
+      setVoiceStatus("Audioausgabe ist auf diesem Gerät derzeit nicht verfügbar. Bitte prüfe die installierte Sprachausgabe.");
+      return;
+    }
+    try{
+      window.speechSynthesis.cancel();
+      if(speechRecognition&&isListening){try{speechRecognition.abort();}catch(_){} isListening=false;}
+      const u=new SpeechSynthesisUtterance(msg);u.lang=locale;u.rate=.96;u.pitch=1.0;
+      const voice=matchingSpeechVoice(locale);
+      if(voice)u.voice=voice;
+      u.onstart=()=>setVoiceStatus("Vorlesen läuft …");
+      u.onerror=e=>setVoiceStatus("Die Sprachausgabe wurde vom Gerät abgebrochen ("+(e.error||"unbekannter Fehler")+").");
+      u.onend=()=>{setVoiceStatus("Vorlesen beendet.");if(keep&&assistantActive)listenForNextTurn();};
+      window.speechSynthesis.speak(u);
+      setVoiceStatus("Sprachausgabe wird gestartet …");
+    }catch(error){setVoiceStatus("Vorlesen konnte nicht gestartet werden: "+(error.message||"Gerätefehler"));}
+  };
   if(window.AccessPulseNativeSpeech){
+    setVoiceStatus("Gerätestimme wird gestartet …");
     window.AccessPulseNativeSpeech.speak({text:msg,lang:locale,rate:.96,pitch:1.0})
-      .then(()=>{setVoiceStatus(msg);if(keep&&assistantActive)listenForNextTurn();})
-      .catch(error=>setVoiceStatus("Sprachausgabe fehlgeschlagen: "+(error.message||"Bitte prüfe die installierte Gerätestimme.")));
+      .then(()=>{setVoiceStatus("Vorlesen beendet.");if(keep&&assistantActive)listenForNextTurn();})
+      .catch(error=>{
+        setVoiceStatus("Native Sprachausgabe nicht verfügbar. Ich versuche die Browser-Stimme …");
+        speakInBrowser();
+      });
     return;
   }
-  if(!("speechSynthesis" in window)){setVoiceStatus("Audioausgabe wird von diesem Browser nicht unterstützt.");return;}
-  window.speechSynthesis.cancel();
-  if(speechRecognition&&isListening){try{speechRecognition.abort();}catch(_){} isListening=false;}
-  const u=new SpeechSynthesisUtterance(msg);u.lang=locale;u.rate=.96;u.pitch=1.0;
-  const voice=matchingSpeechVoice(locale);
-  if(voice)u.voice=voice;
-  u.onstart=()=>setVoiceStatus(msg);
-  u.onend=()=>{if(keep&&assistantActive)listenForNextTurn();};
-  window.speechSynthesis.speak(u);
+  speakInBrowser();
 }
 
 function announceVoice(t,speak=true){setVoiceStatus(t);if(speak)speakText(t);}
@@ -449,6 +467,33 @@ function resumeVoice(){if(window.AccessPulseNativeSpeech&&lastSpokenText)speakTe
 function currentProfile(){return $("#profil").hidden?null:places.find(p=>p.name===$("#profile-name").textContent)||null;}
 function norm(t){return String(t||"").toLocaleLowerCase("de-DE").replace(/[.,!?;:]/g," ").replace(/\s+/g," ").trim();}
 function itemText(x){return (Array.isArray(x)?x[0]:x.title)+". "+(Array.isArray(x)?x[1]:x.description)+". "+(Array.isArray(x)?"Angabe des Museums, nicht unabhängig vor Ort geprüft.":(x.sourceLabel||"Quellenstatus nicht angegeben")+".");}
+function readAloudText(element){
+ const clone=element.cloneNode(true);
+ clone.querySelectorAll("button,input,select,textarea,nav,footer,.read-section-button,[aria-hidden='true']").forEach(node=>node.remove());
+ return String(clone.innerText||clone.textContent||"").replace(/\\s+/g," ").trim();
+}
+function readSection(element,label){
+ const text=readAloudText(element);
+ if(!text){setVoiceStatus("In diesem Abschnitt gibt es gerade keinen vorlesbaren Text.");return;}
+ setVoiceStatus("Der Abschnitt wird vorgelesen …");
+ speakText((label?label+". ":"")+text,false);
+}
+function addReadAloudButton(element,label){
+ if(!element||element.querySelector(":scope > .read-section-button"))return;
+ const button=document.createElement("button");
+ button.type="button";button.className="read-section-button secondary-button";
+ button.textContent=document.documentElement.lang==="de"?"Diesen Abschnitt vorlesen":"Read this section";
+ button.setAttribute("aria-label",button.textContent+": "+label);
+ button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();readSection(element,label);});
+ element.insertBefore(button,element.firstChild);
+}
+function setupSectionReading(){
+ document.querySelectorAll(".hero,.principles-section,.search-section,.trust-section,.report-section").forEach((section,index)=>{
+  const heading=section.querySelector("h1,h2");
+  addReadAloudButton(section,heading?.innerText||("Abschnitt "+(index+1)));
+ });
+ document.querySelectorAll(".principle-card").forEach(card=>addReadAloudButton(card,card.querySelector("h3")?.innerText||"Information"));
+}
 function readCurrentPage(){
  const p=currentProfile();
  if(p){speakText([p.name+". "+p.city+". Informationsqualität: "+p.quality+".",p.description,...p.items.map(itemText),"Die Angaben sind nicht automatisch unabhängig vor Ort bestätigt."].join(" "));return;}
@@ -566,6 +611,7 @@ async function startVoice(){
 window.startVoice = startVoice;
 
 // Start wird über den direkten Inline-Einstieg in index.html ausgelöst.
+setupSectionReading();
 $("#read-page").addEventListener("click",readCurrentPage);
 $("#voice-pause").addEventListener("click",pauseVoice);
 $("#voice-resume").addEventListener("click",resumeVoice);
