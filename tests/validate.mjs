@@ -8,6 +8,12 @@ const i18n = read("../i18n.js");
 const serviceWorker = read("../service-worker.js");
 const manifest = JSON.parse(read("../manifest.webmanifest"));
 
+// Sprachstatus muss vor dem Laden gespeicherter Bedienpräferenzen initialisiert sein.
+const app = read("../app.js");
+assert.ok(app.indexOf("const voiceStatus =") < app.indexOf("function setVoiceStatus"), "Voice DOM references must be initialized before voice status handlers");
+assert.ok(app.indexOf("const voiceStatus =") < app.indexOf("function setupPersonalPreferences"), "Voice status must exist before saved preferences are applied");
+assert.equal((app.match(/const voiceStatus\s*=/g) ?? []).length, 1, "Voice status must be declared exactly once");
+
 // JavaScript files must remain syntactically valid.
 for (const file of ["app.js", "i18n.js", "service-worker.js"]) {
   execFileSync(process.execPath, ["--check", new URL("../" + file, import.meta.url).pathname]);
