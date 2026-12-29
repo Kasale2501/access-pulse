@@ -125,7 +125,8 @@ document.querySelectorAll(".filter-chip").forEach(b => b.addEventListener("click
   activeFilter = b.dataset.filter; renderPlaces();
 }));
 $("#back-to-places").addEventListener("click", () => showMain({focusSearch:true}));
-$("#trust-profile-link").addEventListener("click", e => { e.preventDefault(); showProfile("zeppelin-museum"); });
+const trustProfileLink = $("#trust-profile-link");
+if (trustProfileLink) trustProfileLink.addEventListener("click", e => { e.preventDefault(); showProfile("zeppelin-museum"); });
 function openReport(place = "") {
   showMain({scroll:false}); $("#report-form-section").hidden = false; $("#report-place").value = place;
   $("#report-result").hidden = true;
