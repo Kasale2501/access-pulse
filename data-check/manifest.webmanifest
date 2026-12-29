@@ -1,0 +1,14 @@
+{
+  "name": "ACCESS PULSE DATA CHECK",
+  "short_name": "DATA CHECK",
+  "description": "Barrierefreiheitsinformationen strukturiert erfassen und prüfen.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f7f3",
+  "theme_color": "#153b39",
+  "lang": "de",
+  "icons": [
+    {"src":"../assets/access-pulse-logo.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
