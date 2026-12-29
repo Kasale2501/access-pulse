@@ -8,6 +8,7 @@ const files = [
   "index.html",
   "styles.css",
   "app.js",
+  "matching.js",
   "i18n.js",
   "manifest.webmanifest",
   "service-worker.js"
