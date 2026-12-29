@@ -170,3 +170,18 @@ html[dir="rtl"] .hero-brand-lockup{direction:rtl}
 .hero .hero-main-actions #voice-start{position:relative;z-index:6;min-height:52px;min-width:170px;touch-action:manipulation;pointer-events:auto;-webkit-tap-highlight-color:rgba(255,255,255,.25)}
 .hero .hero-main-actions #voice-start:disabled{opacity:.7;cursor:wait}
 .voice-panel{position:relative;z-index:2}
+
+
+/* Menschenzentrierte Leitlinien: sichtbar vor den Pilot-Werkzeugen. */
+.principles-section{padding:34px 21px 36px;background:#fff}
+.principles-intro{max-width:620px;margin:0 auto 19px}
+.principles-intro h2{font:800 26px/1.14 Manrope,sans-serif;letter-spacing:-.8px;margin:0 0 10px;color:#153a70}
+.principles-intro>p:last-child{font-size:13px;line-height:1.7;color:#526984;margin:0}
+.principles-grid{display:grid;grid-template-columns:1fr;gap:11px}
+.principle-card{padding:17px;border:1px solid #dce8f3;border-radius:15px;background:linear-gradient(145deg,#fbfdff,#f1f7fc)}
+.principle-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#dff4f5;color:#126a91;font-size:21px;margin-bottom:11px}
+.principle-card h3{font:800 14px/1.3 Manrope,sans-serif;color:#173b69;margin:0 0 7px}
+.principle-card p{font-size:11px;line-height:1.65;color:#5a6e86;margin:0}
+.principles-status{max-width:620px;margin:14px auto 0;padding:11px 13px;border-left:3px solid #38a9bb;background:#edf7fa;color:#4f687f;font-size:10px;line-height:1.6}
+@media(min-width:620px){.principles-section{padding:40px 32px}.principles-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}.principle-card{padding:16px 14px}.principle-card p{font-size:10px}}
+@media(min-width:700px){.principles-section{padding-left:42px;padding-right:42px}}
