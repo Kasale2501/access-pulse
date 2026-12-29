@@ -11,7 +11,8 @@ ACCESS PULSE wird als internationale, inklusive persönliche Assistenzplattform 
 - Die Oberfläche bietet derzeit 11 auswählbare Sprachen: Deutsch, Englisch, Spanisch, Französisch, Portugiesisch, Chinesisch, Arabisch, Hindi, Türkisch, Japanisch und Russisch.
 - Die Übersetzungen sind noch nicht vollständig: dynamische Ortsdaten und die Sprachsteuerung sind nicht in allen Sprachen verfügbar. Die aktuelle Spracheinschränkung wird in der App angezeigt.
 - Sprachfunktionen benötigen eine bewusste Aktivierung. Das Mikrofon wird nicht automatisch eingeschaltet. Je nach Browser kann die Spracherkennung einen externen Sprachdienst verwenden.
-- Persönliche Bedienpräferenzen werden lokal auf dem jeweiligen Gerät gespeichert.
+- Persönliche Bedienpräferenzen und freiwillige Anforderungen an Orte werden lokal auf dem jeweiligen Gerät gespeichert.
+- Ein erstes regelbasiertes Matching unterscheidet ausdrücklich zwischen belegten Treffern, nicht erfüllten Angaben und unbekannten Informationen. Unbekannt wird niemals als erfüllt gewertet. Der aktuelle Pilot nutzt nur ausdrücklich belegte Angaben des Zeppelin-Museum-Musterprofils; die globale strukturierte Datenversorgung ist noch nicht angebunden.
 - Informationsquellen und Prüfstand sollen transparent dargestellt werden.
 
 ## Live-Daten und Meldeformular
