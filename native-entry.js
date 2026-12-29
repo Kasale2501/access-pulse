@@ -34,16 +34,27 @@ window.AccessPulseNativeSpeech = {
     await this.stopListening();
     try { await TextToSpeech.stop(); } catch (_) {}
     let voice;
+    let resolvedLang = lang;
     try {
-      const result = await TextToSpeech.getSupportedVoices();
-      const voices = result.voices || [];
+      const supported = (await TextToSpeech.getSupportedLanguages()).languages || [];
+      const exactLanguage = supported.find(value => String(value).toLowerCase() === String(lang || "").toLowerCase());
+      const baseLanguage = supported.find(value => localeBase(value) === localeBase(lang));
+      const voicesResult = await TextToSpeech.getSupportedVoices();
+      const voices = voicesResult.voices || [];
       const exact = voices.findIndex(v => String(v.lang || "").toLowerCase() === String(lang || "").toLowerCase());
       const base = voices.findIndex(v => localeBase(v.lang) === localeBase(lang));
       const fallback = voices.findIndex(v => v.default);
       const selected = exact >= 0 ? exact : base >= 0 ? base : fallback;
-      if (selected >= 0) voice = selected;
+      if (selected >= 0) {
+        voice = selected;
+        resolvedLang = voices[selected].lang || resolvedLang;
+      } else if (exactLanguage || baseLanguage) {
+        resolvedLang = exactLanguage || baseLanguage;
+      } else if (supported.length) {
+        resolvedLang = supported[0];
+      }
     } catch (_) {}
-    const options = { text, lang, rate, pitch, volume: 1, queueStrategy: 0 };
+    const options = { text, lang: resolvedLang, rate, pitch, volume: 1, queueStrategy: 0 };
     if (voice !== undefined) options.voice = voice;
     await TextToSpeech.speak(options);
   },
