@@ -118,7 +118,7 @@ function renderPlaces() {
     const matchLine = copy ? '<small class="match-mini">' + escapeHtml(copy.summary) + '</small>' : '';
     return '<button class="place-card" type="button" data-place="' + escapeHtml(p.id) + '">' +
     '<span class="place-symbol" aria-hidden="true">' + escapeHtml(p.icon) + '</span><span class="place-info"><strong>' +
-    escapeHtml(p.name) + '</strong><small>' + escapeHtml(p.city) + ' · ' + escapeHtml(p.categoryLabel) +
+    escapeHtml(p.name) + '</strong><small>' + escapeHtml(p.city) + ' · ' + escapeHtml(p.category==="museum"?window.ACCESS_PULSE_I18N.t("categoryMuseum"):p.category==="freizeit"?window.ACCESS_PULSE_I18N.t("categoryLeisure"):window.ACCESS_PULSE_I18N.t("categoryService")) +
     '</small><small class="quality-mini"><i></i>' + escapeHtml(p.quality) +
     '</small>' + matchLine + '</span><span class="place-arrow" aria-hidden="true">›</span></button>';
   }).join("");
