@@ -291,8 +291,8 @@ $("#admin-login-form").addEventListener("submit", async event => {
       body:JSON.stringify({email,password})
     });
     const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(result.msg || result.message || result.error_description || "Anmeldung fehlgeschlagen.");
-    if (result.user?.app_metadata?.role !== "admin") throw new Error("Dieses Konto hat keine Admin-Berechtigung.");
+    if (!response.ok) throw new Error(result.msg || result.message || result.error_description || window.ACCESS_PULSE_I18N.t("loginFailed"));
+    if (result.user?.app_metadata?.role !== "admin") throw new Error(window.ACCESS_PULSE_I18N.t("noAdmin"));
     adminAccessToken = result.access_token;
     $("#admin-password").value = "";
     $("#admin-login-form").hidden = true;
@@ -335,7 +335,7 @@ $("#admin-reports").addEventListener("click", async event => {
       $("#admin-reports-result").textContent = window.ACCESS_PULSE_I18N.t("reportUnmatched");
       return;
     }
-    const approved = window.confirm("Diesen Hinweis nach deiner inhaltlichen Prüfung im öffentlichen Ortsprofil von " + matchingPlace.name + " anzeigen?\n\nDer Hinweis wird als Nutzerhinweis gekennzeichnet. Eine unabhängige Vor-Ort-Prüfung wird NICHT behauptet.");
+    const approved = window.confirm(window.ACCESS_PULSE_I18N.t("confirmPromote",{place:matchingPlace.name}));
     if (!approved) return;
     promoteButton.disabled = true;
     promoteButton.textContent = window.ACCESS_PULSE_I18N.t("reportPromoting");
