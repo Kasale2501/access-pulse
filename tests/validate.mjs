@@ -100,6 +100,8 @@ console.log("ACCESS PULSE matching checks passed: matched, unknown, not-met and 
 
 // Abschnittsweises Vorlesen und native TTS-Fallback müssen vorhanden bleiben.
 assert.ok(app.includes("function readAloudText"), "Section reader must extract readable section text");
+assert.ok(app.includes(String.raw`replace(/\s+/g," ")`), "Section reader must normalize whitespace correctly");
+assert.ok(app.includes("[aria-hidden='true'],[hidden]"), "Section reader must exclude hidden and decorative content");
 assert.ok(app.includes("function setupSectionReading"), "Static content sections must get individual read buttons");
 assert.ok(app.includes("addReadAloudButton(node"), "Dynamic place profile sections must get individual read buttons");
 assert.ok(app.includes("speakInBrowser"), "Native TTS failures must fall back to browser speech synthesis");
