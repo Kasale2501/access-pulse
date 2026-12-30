@@ -139,6 +139,25 @@ for (const key of runtimeKeys) {
   assert.ok(languageManager.hasTranslation(key,"en"), "English runtime translation missing: " + key);
 }
 assert.deepEqual(Array.from(languageManager.completeLanguages), ["de","en"], "Only German and English may be marked complete");
+assert.deepEqual(Array.from(languageManager.processingLanguages), ["de","en"], "Only German and English may be used for initial content processing");
+const germanPlan = languageManager.planTextProcessing("de-DE");
+assert.equal(germanPlan.status,"ready");
+assert.equal(germanPlan.processingLanguage,"de");
+assert.equal(germanPlan.canProcess,true);
+const englishPlan = languageManager.planTextProcessing("en-GB");
+assert.equal(englishPlan.status,"ready");
+assert.equal(englishPlan.processingLanguage,"en");
+const frenchPlan = languageManager.planTextProcessing("fr-FR");
+assert.equal(frenchPlan.status,"translation_required");
+assert.equal(frenchPlan.canProcess,false,"Non-DE/EN content must not be processed as if already translated");
+assert.equal(frenchPlan.preferredTranslationLanguage,"en");
+assert.equal(frenchPlan.translationPerformed,false,"The language policy must not claim an unavailable translation has occurred");
+assert.equal(frenchPlan.originalMustBePreserved,true);
+assert.equal(frenchPlan.verificationStatusChangeAllowed,false,"Translation must never change verification status");
+const unknownPlan = languageManager.planTextProcessing("");
+assert.equal(unknownPlan.status,"source_language_unknown");
+assert.equal(unknownPlan.canProcess,false,"Unknown source language must be held for language identification");
+
 assert.equal(languageManager.getLanguage(),"de", "Device language should be selected on first launch");
 assert.equal(languageManager.hasTranslation("languageLabel","fr"),true,"Explicit partial-language keys must be detectable");
 assert.equal(languageManager.hasTranslation("heroCopy","fr"),false,"English fallback must not count as a completed French translation");
