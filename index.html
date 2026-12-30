@@ -13,7 +13,7 @@
 <body>
   <a class="skip-link" href="#app" data-i18n="skip">Zum Inhalt springen</a>
   <header class="topbar">
-    <a class="brand" href="#start" aria-label="ACCESS PULSE Startseite">
+    <a class="brand" href="#start" aria-label="ACCESS PULSE Startseite" data-i18n-aria="appHome">
       <img class="brand-logo" src="assets/access-pulse-logo.svg" alt="" aria-hidden="true">
       <span>ACCESS <b>PULSE</b></span>
     </a>
@@ -198,7 +198,7 @@
     </section>
 
     <section class="profile-view" id="profil" hidden aria-labelledby="profile-name">
-      <button class="back-link" id="back-to-places" type="button">← Zurück zu den Orten</button>
+      <button class="back-link" id="back-to-places" type="button" data-i18n="backToPlaces">← Zurück zu den Orten</button>
       <div class="profile-top">
         <p class="eyebrow dark" data-i18n="profileEyebrow">ORTSPROFIL · PILOTREGION</p>
         <h2 id="profile-name" tabindex="-1">Zeppelin Museum Friedrichshafen</h2>
@@ -209,9 +209,9 @@
         <div class="quality-header"><span data-i18n="qualityHeading">INFORMATIONSQUALITÄT</span><strong id="quality-label">Noch nicht bewertet</strong></div>
         <p id="quality-description">Für dieses Musterprofil liegen noch keine ausreichend geprüften Angaben zur Zugänglichkeit vor.</p>
         <div class="quality-legend">
-          <span><i class="dot verified"></i> Geprüft</span>
-          <span><i class="dot partial"></i> Teilweise belegt</span>
-          <span><i class="dot unknown"></i> Noch offen</span>
+          <span><i class="dot verified"></i> <span data-i18n="qualityLegendVerified">Geprüft</span></span>
+          <span><i class="dot partial"></i> <span data-i18n="qualityLegendPartial">Teilweise belegt</span></span>
+          <span><i class="dot unknown"></i> <span data-i18n="qualityLegendOpen">Noch offen</span></span>
         </div>
       </div>
       <section class="profile-match" id="profile-match" aria-live="polite" hidden></section>
@@ -222,7 +222,7 @@
     </section>
   </main>
 
-  <nav class="bottom-nav" aria-label="Hauptnavigation">
+  <nav class="bottom-nav" aria-label="Hauptnavigation" data-i18n-aria="mainNavigation">
     <a href="#start" class="nav-item active" data-nav="start"><span aria-hidden="true">⌂</span><small data-i18n="navStart">Start</small></a>
     <a href="#orte" class="nav-item" data-nav="orte"><span aria-hidden="true">⌕</span><small data-i18n="navPlaces">Pilot</small></a>
     <a href="#vertrauen" class="nav-item" data-nav="vertrauen"><span aria-hidden="true">✓</span><small data-i18n="navTrust">Transparenz</small></a>
