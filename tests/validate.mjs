@@ -111,10 +111,14 @@ console.log("ACCESS PULSE speech checks passed: section controls and browser TTS
 
 // Verify that every translated static HTML label has an explicit German and English value.
 const vmI18n = await import("node:vm");
+const translationNode = {dataset:{i18n:"languageLabel"},textContent:""};
+const languagePicker = {value:"de"};
+const coverageNode = {textContent:"",dataset:{}};
+const savedLanguage = {value:null};
 const i18nContext = {
-  document:{documentElement:{},querySelectorAll:()=>[],getElementById:()=>null,dispatchEvent:()=>{}},
+  document:{documentElement:{},querySelectorAll:(selector)=>selector==="[data-i18n]"?[translationNode]:[],getElementById:(id)=>id==="language-select"?languagePicker:id==="language-coverage-status"?coverageNode:null,dispatchEvent:()=>{}},
   navigator:{languages:["de-DE"],language:"de-DE"},
-  localStorage:{getItem:()=>null,setItem:()=>{}},
+  localStorage:{getItem:()=>savedLanguage.value,setItem:(key,value)=>{savedLanguage.value=value;}},
   window:{},CustomEvent:class { constructor(type,options){this.type=type;this.detail=options?.detail;} }
 };
 vmI18n.runInNewContext(i18n,i18nContext);
@@ -126,6 +130,14 @@ for (const key of keys) {
 }
 assert.deepEqual(Array.from(languageManager.completeLanguages), ["de","en"], "Only German and English may be marked complete");
 assert.equal(languageManager.getLanguage(),"de", "Device language should be selected on first launch");
+languageManager.applyLanguage("fr");
+assert.equal(i18nContext.document.documentElement.lang,"fr", "Language switching must update the document language");
+assert.equal(translationNode.textContent,"Langue", "Language switching must update translated interface text");
+assert.equal(coverageNode.dataset.coverage,"partial", "Partially translated languages must remain visibly marked as partial");
+assert.equal(savedLanguage.value,"fr", "Language switching must persist the selection locally");
+languageManager.applyLanguage("en");
+assert.equal(coverageNode.dataset.coverage,"complete", "English must be marked complete for core functions");
+assert.equal(languagePicker.value,"en", "Language picker must reflect the selected language");
 assert.ok(app.includes('fr:"fr-FR",nl:"nl-NL",pl:"pl-PL",cs:"cs-CZ",da:"da-DK",lb:"lb-LU",it:"it-IT"'), "Speech locale must include all agreed languages");
 assert.ok(app.includes('p.description') && app.includes('p.sourceUrl'), "Original place descriptions and source URLs must remain available without UI translation");
 console.log("ACCESS PULSE language checks passed: nine languages, German/English key coverage, local preference and speech locale.");
