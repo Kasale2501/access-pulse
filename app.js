@@ -103,9 +103,9 @@ function renderProfileMatch(place) {
   const copy = getMatchCopy(result);
   target.hidden = false;
   target.innerHTML = '<h3>' + copy.words.title + '</h3><p class="match-summary">' + escapeHtml(copy.summary) + '</p>' +
-    '<ul class="match-list">' + result.items.map(item => '<li class="match-' + item.status + '"><strong>' + escapeHtml(item.label) + '</strong><span>' +
+    '<ul class="match-list">' + result.items.map(item => { const key = ({stepFree:"needStepFree",wheelchairToilet:"needWheelchairToilet",tactileInfo:"needTactileInfo",signLanguage:"needSignLanguage",quietSpace:"needQuietSpace"})[item.id]; return '<li class="match-' + item.status + '"><strong>' + escapeHtml(window.ACCESS_PULSE_I18N.t(key)) + '</strong><span>' +
       (item.status === "met" ? "✓ " + copy.words.met : item.status === "not-met" ? "× " + copy.words.notMet : "? " + copy.words.unknown) +
-    '</span></li>').join("") + '</ul><p class="match-note">' + copy.words.note + '</p>';
+    '</span></li>'; }).join("") + '</ul><p class="match-note">' + copy.words.note + '</p>';
 }
 function renderPlaces() {
   const q = search.value.trim().toLocaleLowerCase("de");
