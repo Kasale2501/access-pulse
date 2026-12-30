@@ -23,8 +23,15 @@ for (const file of ["app.js", "i18n.js", "service-worker.js", "native-entry.js",
 const selector = html.match(/<select id="language-select"[\s\S]*?<\/select>/)?.[0] ?? "";
 const offered = [...selector.matchAll(/<option value="([a-z]{2})"/g)].map((match) => match[1]);
 const dictionaries = [...i18n.matchAll(/^\s{4}([a-z]{2}):\s*\{/gm)].map((match) => match[1]);
-assert.equal(offered.length, 11, "Expected 11 selectable languages");
-assert.deepEqual([...offered].sort(), [...dictionaries].sort(), "Language selector and dictionaries must match");
+assert.equal(offered.length, 9, "Expected exactly nine European start languages");
+assert.deepEqual([...offered].sort(), ["cs","da","de","en","fr","it","lb","nl","pl"].sort(), "Language selector must contain the agreed nine start languages");
+assert.ok(i18n.includes('const supported = ["de","en","fr","nl","pl","cs","da","lb","it"]'), "Central language manager must expose the nine agreed languages");
+assert.ok(i18n.includes("completeLanguages:complete"), "Translation completeness must be exposed separately from language availability");
+assert.ok(i18n.includes("getLanguage:() => current"), "Current language must be available to speech features");
+assert.ok(i18n.includes("localStorage.setItem(\"access-pulse-language\", lang)"), "Language choice must be stored locally");
+assert.ok(i18n.includes("navigator.languages"), "First launch must consider the device language list");
+assert.ok(i18n.includes("hasTranslation:"), "Translation completeness must be testable per key");
+for (const key of keys) assert.ok(i18n.includes(key + ":"), "Missing central translation key: " + key);
 
 // Every translation key used by the static HTML must exist in the translation file.
 const keys = new Set([
@@ -47,7 +54,7 @@ for (const file of ["./index.html", "./styles.css", "./app.js", "./i18n.js", "./
 assert.equal(manifest.short_name, "Puls", "PWA short name should remain Puls");
 assert.equal(manifest.display, "standalone", "PWA should remain installable");
 
-console.log("ACCESS PULSE checks passed: syntax, 11 languages, translations, unique IDs and PWA shell.");
+console.log("ACCESS PULSE checks passed: syntax, nine language options, central translation keys, unique IDs and PWA shell.");
 
 
 // Capacitor foundation must remain aligned and keep the original static app as source.
