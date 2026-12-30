@@ -468,7 +468,7 @@ function norm(t){return String(t||"").toLocaleLowerCase("de-DE").replace(/[.,!?;
 function itemText(x){return (Array.isArray(x)?x[0]:x.title)+". "+(Array.isArray(x)?x[1]:x.description)+". "+(Array.isArray(x)?"Angabe des Museums, nicht unabhängig vor Ort geprüft.":(x.sourceLabel||"Quellenstatus nicht angegeben")+".");}
 function readAloudText(element){
  const clone=element.cloneNode(true);
- clone.querySelectorAll("button,input,select,textarea,nav,footer,.read-section-button,[aria-hidden='true']").forEach(node=>node.remove());
+ clone.querySelectorAll("button,input,select,textarea,nav,footer,.read-section-button,[aria-hidden='true'],[hidden]").forEach(node=>node.remove());
  return String(clone.innerText||clone.textContent||"").replace(/\\s+/g," ").trim();
 }
 function readSection(element,label){
