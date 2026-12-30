@@ -8,8 +8,10 @@ ACCESS PULSE wird als internationale, inklusive persönliche Assistenzplattform 
 
 - Mobile-first Progressive Web App (PWA), die per Link auf Smartphones, Tablets und Computern geöffnet werden kann.
 - Auf unterstützten Geräten kann sie zum Startbildschirm hinzugefügt werden.
-- Die Oberfläche bietet derzeit 11 auswählbare Sprachen: Deutsch, Englisch, Spanisch, Französisch, Portugiesisch, Chinesisch, Arabisch, Hindi, Türkisch, Japanisch und Russisch.
-- Die Übersetzungen sind noch nicht vollständig: dynamische Ortsdaten und die Sprachsteuerung sind nicht in allen Sprachen verfügbar. Die aktuelle Spracheinschränkung wird in der App angezeigt.
+- Die zentrale Sprachverwaltung bietet die neun vereinbarten europäischen Startsprachen: Deutsch, Englisch, Französisch, Niederländisch, Polnisch, Tschechisch, Dänisch, Luxemburgisch und Italienisch.
+- Deutsch und Englisch sind als vollständige Kernsprachen angelegt. Französisch sowie Niederländisch, Polnisch, Tschechisch, Dänisch, Luxemburgisch und Italienisch sind derzeit ausdrücklich als Übersetzung in Arbeit gekennzeichnet; nicht übersetzte Texte fallen auf Englisch zurück. Die Oberfläche zeigt diesen Status an.
+- Die Spracheinstellung wird lokal gespeichert und beim ersten Start anhand der Gerätesprache vorgeschlagen. Die Sprachsteuerung erhält die gewählte Sprachkennung für Browser- und native Spracherkennung sowie Sprachausgabe; die tatsächliche Geräteunterstützung hängt vom installierten Sprachdienst ab.
+- Ortsnamen, Adressen, Originalbeschreibungen, Quellen und Prüfstatus bleiben unverändert. Die Übersetzungsverwaltung betrifft ausschließlich die Bedienoberfläche und übersetzbare UI-Bezeichnungen.
 - Sprachfunktionen benötigen eine bewusste Aktivierung. Das Mikrofon wird nicht automatisch eingeschaltet. Je nach Browser kann die Spracherkennung einen externen Sprachdienst verwenden.
 - Persönliche Bedienpräferenzen und freiwillige Anforderungen an Orte werden lokal auf dem jeweiligen Gerät gespeichert.
 - Ein erstes regelbasiertes Matching unterscheidet ausdrücklich zwischen belegten Treffern, nicht erfüllten Angaben und unbekannten Informationen. Unbekannt wird niemals als erfüllt gewertet. Der aktuelle Pilot nutzt nur ausdrücklich belegte Angaben des Zeppelin-Museum-Musterprofils; die globale strukturierte Datenversorgung ist noch nicht angebunden.
@@ -31,7 +33,7 @@ Zum Installieren auf Android: Link in Chrome öffnen und über **⋮ → Zum Sta
 
 ## Automatische Prüfungen
 
-Bei Änderungen an `main` und bei Pull Requests startet GitHub Actions die Prüfungen in `tests/validate.mjs`. Geprüft werden JavaScript-Syntax, die Übereinstimmung der 11 Sprachoptionen mit den Übersetzungsdateien, verwendete Übersetzungsschlüssel, eindeutige HTML-IDs und die PWA-Cache-Dateien.
+Bei Änderungen an `main` und bei Pull Requests startet GitHub Actions die Prüfungen in `tests/validate.mjs`. Geprüft werden JavaScript-Syntax, die neun vereinbarten Sprachoptionen, zentrale Übersetzungsschlüssel, eindeutige HTML-IDs und die PWA-Cache-Dateien.
 
 ## Lokal testen
 
@@ -85,3 +87,12 @@ Die offizielle technische Anleitung: https://capacitorjs.com/docs
 - Die Schaltfläche „Aktuelle Seite vorlesen“ liest den sichtbaren Seiteninhalt; zusätzliche Abschnittsschaltflächen ermöglichen gezieltes Anhören einzelner Inhaltsbereiche.
 
 - Android-Testbuild vom 29.12.2026: automatische Prüfungen und APK-Erstellung erfolgreich; der abschließende Build wird nach den letzten Vorlese-Korrekturen erneut ausgeführt.
+
+
+## Mehrsprachigkeitsarchitektur
+
+- `i18n.js` ist die zentrale UI-Übersetzungsverwaltung mit Sprachkennung, lokal gespeicherter Auswahl, Gerätespracherkennung, Fallback und getrenntem Vollständigkeitsstatus.
+- Die neun Startsprachen sind fest definiert. Nur Deutsch und Englisch werden als vollständige Kernsprachen ausgewiesen; die sieben weiteren Sprachen bleiben sichtbar als „Übersetzung in Arbeit“.
+- Die Sprache wird an die Browser- und Capacitor-Sprachfunktionen weitergereicht. Die verfügbaren Stimmen und Erkennungsmodelle bleiben geräteabhängig.
+- Diese gemeinsame technische Grundlage kann auch von ACCESS PULSE DATA CHECK eingebunden werden. DATA CHECK wurde in diesem Arbeitsschritt nicht verändert; seine Oberfläche, Berechtigungen und Funktionen bleiben getrennt.
+- Ortsdaten und Quellen werden nicht automatisch übersetzt. Ein künftiger Übersetzungsdatensatz muss neben dem Originaltext eine eigene Sprachkennung und Herkunft führen und darf niemals Prüfstatus oder Messwerte verändern.
