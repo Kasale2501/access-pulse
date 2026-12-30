@@ -299,12 +299,12 @@ $("#admin-login-form").addEventListener("submit", async event => {
     $("#admin-dashboard").hidden = false;
     $("#admin-account-label").textContent = window.ACCESS_PULSE_I18N.t("loggedInAs",{email:result.user.email || "Administrator"});
     await adminLoadReports();
-    $("#admin-reports-result").textContent += " Du bist im geschützten Verwaltungsbereich.";
+    $("#admin-reports-result").textContent += " " + window.ACCESS_PULSE_I18N.t("adminWelcome");
   } catch (error) {
     adminAccessToken = "";
     $("#admin-dashboard").hidden = true;
     $("#admin-login-form").hidden = false;
-    setAdminMessage(error.message || "Anmeldung nicht möglich.", true);
+    setAdminMessage(error.message || window.ACCESS_PULSE_I18N.t("loginFailed"), true);
   } finally {
     button.disabled = false;
   }
@@ -320,7 +320,7 @@ $("#admin-logout").addEventListener("click", () => {
   $("#admin-dashboard").hidden = true;
   $("#admin-login-form").hidden = false;
   $("#admin-login-form").reset();
-  setAdminMessage("Du wurdest abgemeldet.");
+  setAdminMessage(window.ACCESS_PULSE_I18N.t("loggedOut"));
 });
 
 $("#admin-reports").addEventListener("click", async event => {
