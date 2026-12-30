@@ -539,13 +539,13 @@ function runVoiceCommand(raw){
  if(/\b(vorlesen|lies alles|lies die seite|lese alles)\b/.test(q)){readCurrentPage();return;}
  const p=currentProfile();if(p&&answerProfile(p,q))return;
  if(/\b(suche|such|finde|finden)\b/.test(q)){
-  let term=q.replace(/\b(suche|such|finde|finden|nach|mir|bitte|einen|eine|ein|in der nähe|in der naehe|in)\b/g," ").replace(/\s+/g," ").trim();
-  if(/\bmuse(en)?\b/.test(term)){showMain({focusSearch:false});search.value=term.replace(/\bmuse(en)?\b/g,"").trim();$("#clear-search").hidden=!search.value;activeFilter="museum";document.querySelectorAll(".filter-chip").forEach(b=>b.classList.toggle("active",b.dataset.filter==="museum"));renderPlaces();lastSearchResults=places.filter(x=>x.category==="museum"&&(!search.value||(x.name+" "+x.city).toLocaleLowerCase("de").includes(search.value.toLocaleLowerCase("de"))));announceVoice(lastSearchResults.length?window.ACCESS_PULSE_I18N.t("voiceMuseumFound",{count:lastSearchResults.length,places:lastSearchResults.map((x,i)=>(i+1)+". "+x.name+" in "+x.city).join(". ")}):window.ACCESS_PULSE_I18N.t("voiceNoMuseums"));return;}
+  let term=q.replace(/\b(suche|such|finde|finden|nach|mir|bitte|einen|eine|ein|a|the|for|in der nähe|in der naehe|in)\b/g," ").replace(/\s+/g," ").trim();
+  if(/\b(museum|museums|muse(en)?)\b/.test(term)){showMain({focusSearch:false});search.value=term.replace(/\b(museum|museums|muse(en)?)\b/g,"").trim();$("#clear-search").hidden=!search.value;activeFilter="museum";document.querySelectorAll(".filter-chip").forEach(b=>b.classList.toggle("active",b.dataset.filter==="museum"));renderPlaces();lastSearchResults=places.filter(x=>x.category==="museum"&&(!search.value||(x.name+" "+x.city).toLocaleLowerCase("de").includes(search.value.toLocaleLowerCase("de"))));announceVoice(lastSearchResults.length?window.ACCESS_PULSE_I18N.t("voiceMuseumFound",{count:lastSearchResults.length,places:lastSearchResults.map((x,i)=>(i+1)+". "+x.name+" in "+x.city).join(". ")}):window.ACCESS_PULSE_I18N.t("voiceNoMuseums"));return;}
   showVoiceSearch(term);return;
  }
  if(/\b(melde|melden|hinweis|meldung)\b/.test(q)){openReport(p?p.name:"");announceVoice(window.ACCESS_PULSE_I18N.t("reportOpenedVoice"));return;}
  if(/\b(zeppelin|museum öffnen|museum oeffnen)\b/.test(q)){const m=places.find(x=>x.id==="zeppelin-museum");if(m){showProfile(m.id);announceVoice(window.ACCESS_PULSE_I18N.t("voiceOpening",{name:"Zeppelin Museum Friedrichshafen",city:"Friedrichshafen"}));}return;}
- const exact=places.find(x=>q.includes(norm(x.name)));if(exact){showProfile(exact.id);announceVoice(window.ACCESS_PULSE_I18N.t("voiceOpening",{name:exact.name,city:""}));return;}
+ const exact=places.find(x=>q.includes(norm(x.name)));if(exact){showProfile(exact.id);announceVoice(window.ACCESS_PULSE_I18N.t("voiceOpening",{name:exact.name,city:exact.city}));return;}
  if(p)announceVoice(window.ACCESS_PULSE_I18N.t("voiceNoMatch"));
  else announceVoice(window.ACCESS_PULSE_I18N.t("voiceInitialNoMatch"));
 }
