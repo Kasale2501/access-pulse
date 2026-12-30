@@ -523,15 +523,15 @@ function showVoiceSearch(q){
  showMain({focusSearch:false});search.value=q;$("#clear-search").hidden=!q;activeFilter="alle";
  document.querySelectorAll(".filter-chip").forEach(b=>b.classList.toggle("active",b.dataset.filter==="alle"));renderPlaces();
  lastSearchResults=places.filter(p=>(p.name+" "+p.city+" "+p.categoryLabel).toLocaleLowerCase("de").includes(q.toLocaleLowerCase("de")));
- announceVoice(lastSearchResults.length?"Ich habe "+lastSearchResults.length+" passende Orte gefunden: "+lastSearchResults.map((p,i)=>(i+1)+". "+p.name+" in "+p.city).join(". ")+". Sage: Öffne den ersten Ort.":"Ich habe keinen passenden Ort gefunden. Nenne einen anderen Suchbegriff.");
+ announceVoice(lastSearchResults.length?window.ACCESS_PULSE_I18N.t("voiceSearchFound",{count:lastSearchResults.length,places:lastSearchResults.map((p,i)=>(i+1)+". "+p.name+" in "+p.city).join(". ")}):window.ACCESS_PULSE_I18N.t("voiceSearchNone"));
 }
-function openVoiceResult(i){const p=lastSearchResults[i];if(!p){announceVoice(window.ACCESS_PULSE_I18N.t("voiceNoResult"));return;}showProfile(p.id);announceVoice("Ich öffne "+p.name+" in "+p.city+". Was möchtest du wissen?");}
+function openVoiceResult(i){const p=lastSearchResults[i];if(!p){announceVoice(window.ACCESS_PULSE_I18N.t("voiceNoResult"));return;}showProfile(p.id);announceVoice(window.ACCESS_PULSE_I18N.t("voiceOpening",{name:p.name,city:p.city}));}
 function runVoiceCommand(raw){
  let q=norm(raw);const lang=window.ACCESS_PULSE_I18N.getLanguage();if(lang==="en"){q=q.replace(/\b(stop|stop assistant)\b/g,"stopp").replace(/\b(pause)\b/g,"pause").replace(/\b(resume|continue|keep going)\b/g,"weiter").replace(/\b(repeat|say that again)\b/g,"wiederhole").replace(/\b(help|what can I ask)\b/g,"hilfe").replace(/\b(go back|back|home)\b/g,"zurück").replace(/\b(read current page|read the page|read everything)\b/g,"lies die seite").replace(/\b(open the first place|open first result)\b/g,"öffne den ersten ort").replace(/\b(find|search for|search)\b/g,"suche").replace(/\b(report|send feedback)\b/g,"melde").replace(/\b(toilet)\b/g,"toilette").replace(/\b(wheelchair)\b/g,"rollstuhl").replace(/\b(parking)\b/g,"parkplatz").replace(/\b(verified|confirmed)\b/g,"bestätigt");}if(!q){announceVoice(window.ACCESS_PULSE_I18N.t("voiceNotUnderstood"));return;}
  if(/\b(stopp|stop|assistent beenden|sprachassistent beenden|abbrechen)\b/.test(q)){stopVoice();return;}
  if(/\b(pause|pausieren|halt an)\b/.test(q)){pauseVoice();return;}
  if(/\b(weiter|fortsetzen|weiterlesen)\b/.test(q)){resumeVoice();return;}
- if(/\b(wiederhole|noch einmal|nochmal|wiederholen)\b/.test(q)){speakText(lastSpokenText||"Es gibt noch nichts zu wiederholen.");return;}
+ if(/\b(wiederhole|noch einmal|nochmal|wiederholen)\b/.test(q)){speakText(lastSpokenText||window.ACCESS_PULSE_I18N.t("voiceQuestionNoRepeat"));return;}
  if(q.includes("hilfe")||q.includes("was kann ich fragen")){speakText(window.ACCESS_PULSE_I18N.t("voiceHelp"));return;}
  if(/\b(zurück|zurueck|zur startseite|zur ortssuche)\b/.test(q)){showMain({focusSearch:false});lastSearchResults=[];announceVoice(window.ACCESS_PULSE_I18N.t("voiceBack"));return;}
  if(/\b(öffne|oeffne|zeige)\s+(den\s+)?(ersten|erster|eins|1)\s+(ort|treffer|eintrag)\b/.test(q)){openVoiceResult(0);return;}
@@ -540,12 +540,12 @@ function runVoiceCommand(raw){
  const p=currentProfile();if(p&&answerProfile(p,q))return;
  if(/\b(suche|such|finde|finden)\b/.test(q)){
   let term=q.replace(/\b(suche|such|finde|finden|nach|mir|bitte|einen|eine|ein|in der nähe|in der naehe|in)\b/g," ").replace(/\s+/g," ").trim();
-  if(/\bmuse(en)?\b/.test(term)){showMain({focusSearch:false});search.value=term.replace(/\bmuse(en)?\b/g,"").trim();$("#clear-search").hidden=!search.value;activeFilter="museum";document.querySelectorAll(".filter-chip").forEach(b=>b.classList.toggle("active",b.dataset.filter==="museum"));renderPlaces();lastSearchResults=places.filter(x=>x.category==="museum"&&(!search.value||(x.name+" "+x.city).toLocaleLowerCase("de").includes(search.value.toLocaleLowerCase("de"))));announceVoice(lastSearchResults.length?"Ich habe "+lastSearchResults.length+" Museum gefunden: "+lastSearchResults.map((x,i)=>(i+1)+". "+x.name+" in "+x.city).join(". ")+". Sage: Öffne den ersten Ort.":"In den vorhandenen Daten finde ich dazu noch kein Museum.");return;}
+  if(/\bmuse(en)?\b/.test(term)){showMain({focusSearch:false});search.value=term.replace(/\bmuse(en)?\b/g,"").trim();$("#clear-search").hidden=!search.value;activeFilter="museum";document.querySelectorAll(".filter-chip").forEach(b=>b.classList.toggle("active",b.dataset.filter==="museum"));renderPlaces();lastSearchResults=places.filter(x=>x.category==="museum"&&(!search.value||(x.name+" "+x.city).toLocaleLowerCase("de").includes(search.value.toLocaleLowerCase("de"))));announceVoice(lastSearchResults.length?window.ACCESS_PULSE_I18N.t("voiceMuseumFound",{count:lastSearchResults.length,places:lastSearchResults.map((x,i)=>(i+1)+". "+x.name+" in "+x.city).join(". ")}):window.ACCESS_PULSE_I18N.t("voiceNoMuseums"));return;}
   showVoiceSearch(term);return;
  }
- if(/\b(melde|melden|hinweis|meldung)\b/.test(q)){openReport(p?p.name:"");announceVoice("Das Meldeformular ist geöffnet. Ich sende nichts automatisch ab. Bitte prüfe alle Angaben und bestätige das Absenden selbst.");return;}
- if(/\b(zeppelin|museum öffnen|museum oeffnen)\b/.test(q)){const m=places.find(x=>x.id==="zeppelin-museum");if(m){showProfile(m.id);announceVoice("Ich öffne das Zeppelin Museum Friedrichshafen. Was möchtest du wissen?");}return;}
- const exact=places.find(x=>q.includes(norm(x.name)));if(exact){showProfile(exact.id);announceVoice("Ich öffne "+exact.name+". Was möchtest du darüber wissen?");return;}
+ if(/\b(melde|melden|hinweis|meldung)\b/.test(q)){openReport(p?p.name:"");announceVoice(window.ACCESS_PULSE_I18N.t("reportOpenedVoice"));return;}
+ if(/\b(zeppelin|museum öffnen|museum oeffnen)\b/.test(q)){const m=places.find(x=>x.id==="zeppelin-museum");if(m){showProfile(m.id);announceVoice(window.ACCESS_PULSE_I18N.t("voiceOpening",{name:"Zeppelin Museum Friedrichshafen",city:"Friedrichshafen"}));}return;}
+ const exact=places.find(x=>q.includes(norm(x.name)));if(exact){showProfile(exact.id);announceVoice(window.ACCESS_PULSE_I18N.t("voiceOpening",{name:exact.name,city:""}));return;}
  if(p)announceVoice(window.ACCESS_PULSE_I18N.t("voiceNoMatch"));
  else announceVoice(window.ACCESS_PULSE_I18N.t("voiceInitialNoMatch"));
 }
@@ -561,17 +561,17 @@ function listenForNextTurn(){
    if(assistantActive&&!listeningPaused)window.setTimeout(listenForNextTurn,800);
   }).catch(error=>{
    isListening=false;assistantActive=false;voiceStartButton.textContent=window.ACCESS_PULSE_I18N.t("voiceStartButton");
-   setVoiceStatus("Native Spracheingabe nicht verfügbar: "+(error.message||"Bitte prüfe die Sprachdienste des Geräts."));
+   setVoiceStatus(window.ACCESS_PULSE_I18N.t("voicePrepareError",{error:error.message||window.ACCESS_PULSE_I18N.t("deviceSettings")}));
   });
   return;
  }
  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!window.isSecureContext){assistantActive=false;voiceStartButton.textContent="Sprachassistent starten";setVoiceStatus("Mikrofonzugriff benötigt eine sichere HTTPS-Verbindung.");return;}
- if(!R){assistantActive=false;voiceStartButton.textContent="Sprachassistent starten";setVoiceStatus("Dieser Browser unterstützt keine Spracheingabe. Vorlesen bleibt verfügbar.");return;}
+ if(!window.isSecureContext){assistantActive=false;voiceStartButton.textContent=window.ACCESS_PULSE_I18N.t("voiceStartButton");setVoiceStatus(window.ACCESS_PULSE_I18N.t("micHttps"));return;}
+ if(!R){assistantActive=false;voiceStartButton.textContent=window.ACCESS_PULSE_I18N.t("voiceStartButton");setVoiceStatus(window.ACCESS_PULSE_I18N.t("noRecognition"));return;}
  try{
   speechRecognition=new R();speechRecognition.lang=speechLocale();speechRecognition.interimResults=false;speechRecognition.maxAlternatives=1;speechRecognition.continuous=false;
   speechRecognition.onstart=()=>{isListening=true;setVoiceStatus(window.ACCESS_PULSE_I18N.t("micActive"));};
-  speechRecognition.onresult=e=>{const t=e.results[e.results.length-1][0].transcript;setVoiceStatus("Erkannt: "+t);runVoiceCommand(t);};
+  speechRecognition.onresult=e=>{const t=e.results[e.results.length-1][0].transcript;setVoiceStatus(window.ACCESS_PULSE_I18N.t("voiceRecognized",{text:t}));runVoiceCommand(t);};
   speechRecognition.onerror=e=>{
    const m={"not-allowed":window.ACCESS_PULSE_I18N.t("micDenied"),"service-not-allowed":window.ACCESS_PULSE_I18N.t("speechServiceUnavailable"),"no-speech":window.ACCESS_PULSE_I18N.t("noSpeech"),"network":window.ACCESS_PULSE_I18N.t("networkProblem"),"audio-capture":window.ACCESS_PULSE_I18N.t("noMicrophone"),"language-not-supported":window.ACCESS_PULSE_I18N.t("unsupportedLanguage")};
    setVoiceStatus(m[e.error]||("Spracheingabe fehlgeschlagen: "+e.error));
