@@ -90,10 +90,8 @@ function getPersonalNeeds() {
   return profile;
 }
 function getMatchCopy(result) {
-  const lang = document.documentElement.lang || "de";
-  const words = lang === "de"
-    ? {title:"Abgleich mit deinen ausgewählten Anforderungen",met:"belegt erfüllt",unknown:"nicht bekannt / noch offen",notMet:"nicht erfüllt",none:"Du hast noch keine Anforderungen ausgewählt.",note:"Unbekannt bedeutet nicht, dass eine Einrichtung ungeeignet ist. Es fehlen lediglich belastbare Angaben."}
-    : {title:"Match with your selected requirements",met:"supported matches",unknown:"unknown / not yet documented",notMet:"not met",none:"You have not selected any requirements yet.",note:"Unknown does not mean unsuitable. Reliable information is simply not available yet."};
+  const t = window.ACCESS_PULSE_I18N.t;
+  const words = {title:t("matchTitle"),met:t("matchMet"),unknown:t("matchUnknown"),notMet:t("matchNotMet"),none:t("matchNone"),note:t("matchNote")};
   return {words, summary: result.total ? result.matched.length + " " + words.met + " · " + result.unknown.length + " " + words.unknown + (result.notMet.length ? " · " + result.notMet.length + " " + words.notMet : "") : words.none};
 }
 function renderProfileMatch(place) {
@@ -124,7 +122,7 @@ function renderPlaces() {
     '</small><small class="quality-mini"><i></i>' + escapeHtml(p.quality) +
     '</small>' + matchLine + '</span><span class="place-arrow" aria-hidden="true">›</span></button>';
   }).join("");
-  $("#result-count").textContent = matches.length + " " + (matches.length === 1 ? "Ort" : "Orte");
+  $("#result-count").textContent = matches.length === 1 ? window.ACCESS_PULSE_I18N.t("resultCountOne") : window.ACCESS_PULSE_I18N.t("resultCountMany",{count:matches.length});
   empty.hidden = matches.length > 0;
 }
 
@@ -200,25 +198,25 @@ $("#report-form").addEventListener("submit", async e => {
   const data = Object.fromEntries(new FormData(form).entries());
   if (data.place.trim().length < 2 || data.message.trim().length < 10) {
     $("#report-result").hidden = false;
-    $("#report-result").textContent = "Bitte nenne einen Ort und beschreibe deinen Hinweis mit mindestens 10 Zeichen.";
+    $("#report-result").textContent = window.ACCESS_PULSE_I18N.t("formValidation");
     return;
   }
-  button.disabled = true; button.textContent = "Wird gesendet …";
+  button.disabled = true; button.textContent = window.ACCESS_PULSE_I18N.t("sending");
   try {
     await supabaseRequest("reports", {
       method:"POST", headers:{"Prefer":"return=minimal"},
       body:JSON.stringify({place_name:data.place.trim(), report_type:data.type, message:data.message.trim()})
     });
     $("#report-result").hidden = false;
-    $("#report-result").textContent = "Vielen Dank! Dein Hinweis wurde zur Prüfung übermittelt. Er ist noch nicht öffentlich sichtbar.";
+    $("#report-result").textContent = window.ACCESS_PULSE_I18N.t("reportSuccess");
     form.reset();
   } catch (error) {
     $("#report-result").hidden = false;
-    $("#report-result").textContent = "Der Hinweis konnte gerade nicht online übermittelt werden. Bitte prüfe deine Internetverbindung und versuche es erneut.";
+    $("#report-result").textContent = window.ACCESS_PULSE_I18N.t("reportFailure");
     console.error("ACCESS PULSE report submission failed:", error);
   } finally {
     button.disabled = false;
-    button.innerHTML = 'Hinweis senden <span aria-hidden="true">→</span>';
+    button.innerHTML = escapeHtml(window.ACCESS_PULSE_I18N.t("reportSubmit")) + ' <span aria-hidden="true">→</span>';
   }
 });
 
@@ -250,13 +248,13 @@ function setAdminMessage(message, isError = false) {
 
 async function adminLoadReports() {
   const target = $("#admin-reports");
-  $("#admin-reports-result").textContent = "Meldungen werden geladen …";
+  $("#admin-reports-result").textContent = window.ACCESS_PULSE_I18N.t("loadingReports");
   const rows = await supabaseRequest(
     "reports?select=id,place_name,report_type,message,status,created_at&order=created_at.desc",
     {headers:{Authorization:"Bearer " + adminAccessToken}}
   );
   if (!rows.length) {
-    target.innerHTML = '<p class="muted">Noch keine Meldungen vorhanden.</p>';
+    target.innerHTML = '<p class="muted">' + escapeHtml(window.ACCESS_PULSE_I18N.t("noReports")) + '</p>';
   } else {
     target.innerHTML = rows.map(report => {
       const created = new Date(report.created_at).toLocaleString("de-DE");
@@ -275,7 +273,7 @@ async function adminLoadReports() {
         '</article>';
     }).join("");
   }
-  $("#admin-reports-result").textContent = rows.length + " Meldung(en) geladen.";
+  $("#admin-reports-result").textContent = window.ACCESS_PULSE_I18N.t("reportsLoaded",{count:rows.length});
 }
 
 $("#admin-login-form").addEventListener("submit", async event => {
@@ -284,7 +282,7 @@ $("#admin-login-form").addEventListener("submit", async event => {
   const email = $("#admin-email").value.trim();
   const password = $("#admin-password").value;
   button.disabled = true;
-  setAdminMessage("Anmeldung wird geprüft …");
+  setAdminMessage(window.ACCESS_PULSE_I18N.t("adminChecking"));
   try {
     const response = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
       method:"POST",
@@ -298,7 +296,7 @@ $("#admin-login-form").addEventListener("submit", async event => {
     $("#admin-password").value = "";
     $("#admin-login-form").hidden = true;
     $("#admin-dashboard").hidden = false;
-    $("#admin-account-label").textContent = "Angemeldet als " + (result.user.email || "Administrator");
+    $("#admin-account-label").textContent = window.ACCESS_PULSE_I18N.t("loggedInAs",{email:result.user.email || "Administrator"});
     await adminLoadReports();
     $("#admin-reports-result").textContent += " Du bist im geschützten Verwaltungsbereich.";
   } catch (error) {
@@ -407,7 +405,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http"))
 // Dialogfähige Sprachbedienung: Mikrofon nur nach bewusster Aktivierung.
 let speechRecognition=null, isListening=false, listeningPaused=false, lastSpokenText="", lastSearchResults=[];
 function setVoiceStatus(t){if(voiceStatus)voiceStatus.textContent=t;}
-function speechLocale(){const code=document.getElementById("language-select")?.value||"de";return ({de:"de-DE",en:"en-US",es:"es-ES",fr:"fr-FR",pt:"pt-PT",zh:"zh-CN",ar:"ar-SA",hi:"hi-IN",tr:"tr-TR",ja:"ja-JP",ru:"ru-RU"})[code]||"de-DE";}
+function speechLocale(){const code=window.ACCESS_PULSE_I18N?.getLanguage?.()||"de";return ({de:"de-DE",en:"en-US",fr:"fr-FR",nl:"nl-NL",pl:"pl-PL",cs:"cs-CZ",da:"da-DK",lb:"lb-LU",it:"it-IT"})[code]||"en-US";}
 function matchingSpeechVoice(locale=speechLocale()){
   if(!("speechSynthesis" in window))return null;
   const voices=window.speechSynthesis.getVoices();
@@ -474,15 +472,15 @@ function readAloudText(element){
 }
 function readSection(element,label){
  const text=readAloudText(element);
- if(!text){setVoiceStatus("In diesem Abschnitt gibt es gerade keinen vorlesbaren Text.");return;}
- setVoiceStatus("Der Abschnitt wird vorgelesen …");
+ if(!text){setVoiceStatus(window.ACCESS_PULSE_I18N.t("noSectionText"));return;}
+ setVoiceStatus(window.ACCESS_PULSE_I18N.t("sectionReading"));
  speakText((label?label+". ":"")+text,false);
 }
 function addReadAloudButton(element,label){
  if(!element||element.querySelector(":scope > .read-section-button"))return;
  const button=document.createElement("button");
  button.type="button";button.className="read-section-button secondary-button";
- button.textContent=document.documentElement.lang==="de"?"Diesen Abschnitt vorlesen":"Read this section";
+ button.textContent=window.ACCESS_PULSE_I18N.t("readSection");
  button.setAttribute("aria-label",button.textContent+": "+label);
  button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();readSection(element,label);});
  element.insertBefore(button,element.firstChild);
@@ -498,7 +496,7 @@ function readCurrentPage(){
  const visibleSections=[...document.querySelectorAll("#app > section")].filter(section=>!section.hidden);
  const content=visibleSections.map(section=>readAloudText(section)).filter(Boolean).join(". ");
  if(content){speakText(content,false);return;}
- setVoiceStatus("Auf der aktuellen Ansicht wurde kein vorlesbarer Inhalt gefunden.");
+ setVoiceStatus(window.ACCESS_PULSE_I18N.t("noPageText"));
 }
 function answerProfile(p,q){
  const aliases=[
@@ -629,7 +627,7 @@ window.addEventListener("pagehide",()=>{assistantActive=false;if(speechRecogniti
    const panel=document.querySelector(".voice-panel");
    if(panel) panel.classList.toggle("voice-ready",value);
    if(value && typeof setVoiceStatus==="function")
-    setVoiceStatus("Deine Startpräferenz ist gespeichert. Beim Öffnen springt ACCESS PULSE zum Sprachassistenten. Das Mikrofon bleibt aus, bis du es aktivierst.");
+    setVoiceStatus(window.ACCESS_PULSE_I18N.t("voiceFirstSaved"));
   }
   if(id==="read-aloud"){
    const readButton=document.getElementById("read-page");
@@ -645,7 +643,7 @@ window.addEventListener("pagehide",()=>{assistantActive=false;if(speechRecogniti
     const next=controls[id].checked;
     try{localStorage.setItem("access-pulse-pref-"+id,String(next));}catch(_){}
     apply(id,next);
-    if(status) status.textContent="Einstellung gespeichert – nur auf diesem Gerät.";
+    if(status) status.textContent=window.ACCESS_PULSE_I18N.t("preferenceSaved");
    });
   }
  });
@@ -695,7 +693,7 @@ window.addEventListener("pagehide",()=>{assistantActive=false;if(speechRecogniti
    const button=document.getElementById("voice-start");
    if(button){button.scrollIntoView({behavior:"smooth",block:"center"});button.focus({preventScroll:true});}
    const status=document.getElementById("voice-status");
-   if(status) status.textContent="Sprachbedienung bereit. Tippe auf „Mit mir sprechen“, um das Mikrofon zu aktivieren. Es wird nicht automatisch eingeschaltet.";
+   if(status) status.textContent=window.ACCESS_PULSE_I18N.t("voiceReady");
    return;
   }
   if(!mode&&readAloud){
@@ -704,7 +702,7 @@ window.addEventListener("pagehide",()=>{assistantActive=false;if(speechRecogniti
    if(panel) panel.scrollIntoView({behavior:"smooth",block:"center"});
    if(readButton) readButton.focus({preventScroll:true});
    const status=document.getElementById("voice-status");
-   if(status) status.textContent="Vorlesen ist deine bevorzugte Einstellung. Tippe auf „Aktuelle Seite vorlesen“, wenn ich beginnen soll.";
+   if(status) status.textContent=window.ACCESS_PULSE_I18N.t("readAloudPreferred");
   }
  },{once:true});
 })();
