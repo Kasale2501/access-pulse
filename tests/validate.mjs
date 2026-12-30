@@ -113,7 +113,7 @@ console.log("ACCESS PULSE speech checks passed: section controls and browser TTS
 // Verify that every translated static HTML label has an explicit German and English value.
 const vmI18n = await import("node:vm");
 const translationNode = {dataset:{i18n:"languageLabel"},textContent:""};
-const languagePicker = {value:"de"};
+const languagePicker = {value:"de",addEventListener:()=>{}};
 const coverageNode = {textContent:"",dataset:{}};
 const savedLanguage = {value:null};
 const i18nContext = {
