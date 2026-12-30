@@ -93,6 +93,7 @@ Die offizielle technische Anleitung: https://capacitorjs.com/docs
 
 - `i18n.js` ist die zentrale UI-Übersetzungsverwaltung mit Sprachkennung, lokal gespeicherter Auswahl, Gerätespracherkennung, Fallback und getrenntem Vollständigkeitsstatus.
 - Die neun Startsprachen sind fest definiert. Nur Deutsch und Englisch werden als vollständige Kernsprachen ausgewiesen; die sieben weiteren Sprachen bleiben sichtbar als „Übersetzung in Arbeit“.
-- Die Sprache wird an die Browser- und Capacitor-Sprachfunktionen weitergereicht. Die verfügbaren Stimmen und Erkennungsmodelle bleiben geräteabhängig.
+- Die Sprache wird an die Browser- und Capacitor-Sprachfunktionen weitergereicht. Die verfügbaren Stimmen und Erkennungsmodelle bleiben geräteabhängig. Häufige Sprachbefehle und Rückmeldungen sind für Deutsch und Englisch vorgesehen; die Befehlsauswertung für Französisch, Niederländisch, Polnisch, Tschechisch, Dänisch, Luxemburgisch und Italienisch ist noch nicht vollständig.
+- Die vorhandenen Ortsbeschreibungen und Quellen bleiben in ihrer Originalsprache. Es gibt noch keine geprüften, separat gespeicherten Ortsübersetzungen.
 - Diese gemeinsame technische Grundlage kann auch von ACCESS PULSE DATA CHECK eingebunden werden. DATA CHECK wurde in diesem Arbeitsschritt nicht verändert; seine Oberfläche, Berechtigungen und Funktionen bleiben getrennt.
 - Ortsdaten und Quellen werden nicht automatisch übersetzt. Ein künftiger Übersetzungsdatensatz muss neben dem Originaltext eine eigene Sprachkennung und Herkunft führen und darf niemals Prüfstatus oder Messwerte verändern.
