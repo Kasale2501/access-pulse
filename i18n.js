@@ -84,5 +84,5 @@
   } catch (_) {}
   if (picker) picker.addEventListener("change", () => applyLanguage(picker.value));
   applyLanguage(initial);
-  window.ACCESS_PULSE_I18N = { applyLanguage, t, getLanguage:() => current, supportedLanguages:supported, completeLanguages:complete, languageNames:names, hasTranslation:(key,language=current)=>Object.prototype.hasOwnProperty.call(translations[language]||{},key) };
+  window.ACCESS_PULSE_I18N = { applyLanguage, t, getLanguage:() => current, supportedLanguages:supported, completeLanguages:complete, languageNames:names, hasTranslation:(key,language=current)=>complete.includes(language)?Object.prototype.hasOwnProperty.call(translations[language]||{},key):Object.prototype.hasOwnProperty.call(partial[language]||{},key) };
 })();
