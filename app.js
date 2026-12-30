@@ -131,14 +131,15 @@ function showProfile(id) {
   if (!p) return;
   $("#profile-name").textContent = p.name;
   renderProfileMatch(p);
-  $("#profile-location").textContent = p.city + " · " + p.categoryLabel;
+  $("#profile-location").textContent = p.city + " · " + (p.category==="museum"?window.ACCESS_PULSE_I18N.t("categoryMuseum"):p.category==="freizeit"?window.ACCESS_PULSE_I18N.t("categoryLeisure"):window.ACCESS_PULSE_I18N.t("categoryService"));
   const status = $("#profile-status");
-  status.textContent = p.quality || "Noch offen";
+  const qualityDisplay = /geprüft/i.test(p.quality||"") ? window.ACCESS_PULSE_I18N.t("qualityVerified") : /teilweise/i.test(p.quality||"") ? window.ACCESS_PULSE_I18N.t("qualityPartial") : window.ACCESS_PULSE_I18N.t("qualityOpen");
+  status.textContent = qualityDisplay;
   status.classList.remove("status-open", "status-partial", "status-verified");
   const qualityText = String(p.quality || "").toLocaleLowerCase("de");
   status.classList.add(qualityText.includes("geprüft") ? "status-verified" :
     qualityText.includes("teilweise") ? "status-partial" : "status-open");
-  $("#quality-label").textContent = p.quality;
+  $("#quality-label").textContent = qualityDisplay;
   $("#quality-description").textContent = p.description;
   $("#accessibility-items").innerHTML = p.items.map(item => {
     const title = Array.isArray(item) ? item[0] : item.title;
@@ -150,12 +151,12 @@ function showProfile(id) {
   }).join("");
   document.querySelectorAll("#profil .profile-top,#profil .quality-card,#profil .access-item,#profil .source-note").forEach((node,index)=>{
     const heading=node.querySelector("h2,h3,strong");
-    addReadAloudButton(node,heading?.innerText||("Ortsinformation "+(index+1)));
+    addReadAloudButton(node,heading?.innerText||window.ACCESS_PULSE_I18N.t("placeInformation",{number:index+1}));
   });
-  const checked = p.sourceCheckedAt ? new Date(p.sourceCheckedAt + "T00:00:00").toLocaleDateString("de-DE") : "nicht angegeben";
-  const source = p.sourceUrl ? '<a href="' + escapeHtml(p.sourceUrl) + '" target="_blank" rel="noopener noreferrer">Quelle öffnen</a>' : "Keine externe Quelle hinterlegt";
-  $(".source-note").innerHTML = "<strong>Quelle und Einordnung:</strong> " + escapeHtml(p.description) +
-    " Quellenprüfung: " + checked + ". " + source + ".";
+  const checked = p.sourceCheckedAt ? new Date(p.sourceCheckedAt + "T00:00:00").toLocaleDateString(document.documentElement.lang || "de") : window.ACCESS_PULSE_I18N.t("unknown");
+  const source = p.sourceUrl ? '<a href="' + escapeHtml(p.sourceUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(window.ACCESS_PULSE_I18N.t("openSource")) + '</a>' : escapeHtml(window.ACCESS_PULSE_I18N.t("noSource"));
+  $(".source-note").innerHTML = "<strong>" + escapeHtml(window.ACCESS_PULSE_I18N.t("sourceAndContext")) + ":</strong> " + escapeHtml(p.description) +
+    " " + escapeHtml(window.ACCESS_PULSE_I18N.t("checkedDate")) + ": " + checked + ". " + source + ".";
   $("#orte").hidden = true; $("#start").hidden = true; $("#vertrauen").hidden = true; $(".report-section").hidden = true;
   $("#profil").hidden = false; $("#report-form-section").hidden = true;
   window.scrollTo({top:0, behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
@@ -488,7 +489,7 @@ function addReadAloudButton(element,label){
 function setupSectionReading(){
  document.querySelectorAll(".hero,.principles-section,.search-section,.trust-section,.report-section").forEach((section,index)=>{
   const heading=section.querySelector("h1,h2");
-  addReadAloudButton(section,heading?.innerText||("Abschnitt "+(index+1)));
+  addReadAloudButton(section,heading?.innerText||window.ACCESS_PULSE_I18N.t("sectionLabel",{number:index+1}));
  });
  document.querySelectorAll(".principle-card").forEach(card=>addReadAloudButton(card,card.querySelector("h3")?.innerText||"Information"));
 }
@@ -526,7 +527,7 @@ function showVoiceSearch(q){
 }
 function openVoiceResult(i){const p=lastSearchResults[i];if(!p){announceVoice("Diesen Treffer gibt es nicht. Suche zuerst nach einem Ort.");return;}showProfile(p.id);announceVoice("Ich öffne "+p.name+" in "+p.city+". Was möchtest du wissen?");}
 function runVoiceCommand(raw){
- let q=norm(raw);const lang=window.ACCESS_PULSE_I18N.getLanguage();if(lang==="en"){q=q.replace(/\\b(stop|stop assistant)\\b/g,"stopp").replace(/\\b(pause)\\b/g,"pause").replace(/\\b(resume|continue|keep going)\\b/g,"weiter").replace(/\\b(repeat|say that again)\\b/g,"wiederhole").replace(/\\b(help|what can I ask)\\b/g,"hilfe").replace(/\\b(go back|back|home)\\b/g,"zurück").replace(/\\b(read current page|read the page|read everything)\\b/g,"lies die seite").replace(/\\b(open the first place|open first result)\\b/g,"öffne den ersten ort").replace(/\\b(find|search for|search)\\b/g,"suche").replace(/\\b(report|send feedback)\\b/g,"melde").replace(/\\b(toilet)\\b/g,"toilette").replace(/\\b(wheelchair)\\b/g,"rollstuhl").replace(/\\b(parking)\\b/g,"parkplatz").replace(/\\b(verified|confirmed)\\b/g,"bestätigt");}if(!q){announceVoice("Ich habe nichts verstanden. Bitte wiederhole deine Frage.");return;}
+ let q=norm(raw);const lang=window.ACCESS_PULSE_I18N.getLanguage();if(lang==="en"){q=q.replace(/\b(stop|stop assistant)\b/g,"stopp").replace(/\b(pause)\b/g,"pause").replace(/\b(resume|continue|keep going)\b/g,"weiter").replace(/\b(repeat|say that again)\b/g,"wiederhole").replace(/\b(help|what can I ask)\b/g,"hilfe").replace(/\b(go back|back|home)\b/g,"zurück").replace(/\b(read current page|read the page|read everything)\b/g,"lies die seite").replace(/\b(open the first place|open first result)\b/g,"öffne den ersten ort").replace(/\b(find|search for|search)\b/g,"suche").replace(/\b(report|send feedback)\b/g,"melde").replace(/\b(toilet)\b/g,"toilette").replace(/\b(wheelchair)\b/g,"rollstuhl").replace(/\b(parking)\b/g,"parkplatz").replace(/\b(verified|confirmed)\b/g,"bestätigt");}if(!q){announceVoice("Ich habe nichts verstanden. Bitte wiederhole deine Frage.");return;}
  if(/\b(stopp|stop|assistent beenden|sprachassistent beenden|abbrechen)\b/.test(q)){stopVoice();return;}
  if(/\b(pause|pausieren|halt an)\b/.test(q)){pauseVoice();return;}
  if(/\b(weiter|fortsetzen|weiterlesen)\b/.test(q)){resumeVoice();return;}
@@ -706,3 +707,15 @@ window.addEventListener("pagehide",()=>{assistantActive=false;if(speechRecogniti
   }
  },{once:true});
 })();
+
+// Re-render interface labels after a language change; original place data stays untouched.
+document.addEventListener("accesspulse:languagechange", () => {
+  document.querySelectorAll(".read-section-button").forEach(button => {
+    button.textContent = window.ACCESS_PULSE_I18N.t("readSection");
+    const label = button.getAttribute("aria-label") || "";
+    if (label.includes(":")) button.setAttribute("aria-label", window.ACCESS_PULSE_I18N.t("readSection") + label.slice(label.indexOf(":")));
+  });
+  if (typeof renderPlaces === "function") renderPlaces();
+  const profile = currentProfile();
+  if (profile) showProfile(profile.id);
+});
