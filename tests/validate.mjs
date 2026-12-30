@@ -31,6 +31,8 @@ assert.ok(i18n.includes("getLanguage:() => current"), "Current language must be 
 assert.ok(i18n.includes("localStorage.setItem(\"access-pulse-language\", lang)"), "Language choice must be stored locally");
 assert.ok(i18n.includes("navigator.languages"), "First launch must consider the device language list");
 assert.ok(i18n.includes("hasTranslation:"), "Translation completeness must be testable per key");
+assert.ok(html.includes('id="language-coverage-status"'), "Translation coverage must be visible to users");
+assert.ok(i18n.includes('coveragePartial:"Translation in progress'), "Partial languages must not be presented as complete");
 for (const key of keys) assert.ok(i18n.includes(key + ":"), "Missing central translation key: " + key);
 
 // Every translation key used by the static HTML must exist in the translation file.
