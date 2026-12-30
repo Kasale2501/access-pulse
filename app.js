@@ -263,11 +263,11 @@ async function adminLoadReports() {
         '<div class="admin-report-head"><strong>' + escapeHtml(report.place_name) + '</strong><span>' + escapeHtml(created) + '</span></div>' +
         '<p class="admin-report-type">' + escapeHtml(report.report_type) + '</p>' +
         '<p class="admin-report-message">' + escapeHtml(report.message) + '</p>' +
-        '<label>Status<select class="admin-status" aria-label="Status der Meldung">' +
-        '<option value="pending"' + (report.status === "pending" ? " selected" : "") + '>Wartet auf Prüfung</option>' +
-        '<option value="reviewed"' + (report.status === "reviewed" ? " selected" : "") + '>Geprüft</option>' +
-        '<option value="resolved"' + (report.status === "resolved" ? " selected" : "") + '>Erledigt</option>' +
-        '<option value="rejected"' + (report.status === "rejected" ? " selected" : "") + '>Abgelehnt</option>' +
+        '<label>' + escapeHtml(window.ACCESS_PULSE_I18N.t("statusLabel")) + '<select class="admin-status" aria-label="' + escapeHtml(window.ACCESS_PULSE_I18N.t("statusLabel")) + '">' +
+        '<option value="pending"' + (report.status === "pending" ? " selected" : "") + '>' + escapeHtml(window.ACCESS_PULSE_I18N.t("statusPending")) + '</option>' +
+        '<option value="reviewed"' + (report.status === "reviewed" ? " selected" : "") + '>' + escapeHtml(window.ACCESS_PULSE_I18N.t("statusReviewed")) + '</option>' +
+        '<option value="resolved"' + (report.status === "resolved" ? " selected" : "") + '>' + escapeHtml(window.ACCESS_PULSE_I18N.t("statusResolved")) + '</option>' +
+        '<option value="rejected"' + (report.status === "rejected" ? " selected" : "") + '>' + escapeHtml(window.ACCESS_PULSE_I18N.t("statusRejected")) + '</option>' +
         '</select></label><button class="secondary-button admin-save" type="button">Status speichern</button>' +
         (report.report_type === "Neue Information zur Zugänglichkeit" && report.status === "pending" ?
           '<button class="secondary-button admin-promote" type="button">Als Ortsinfo übernehmen</button>' : '') +
@@ -312,7 +312,7 @@ $("#admin-login-form").addEventListener("submit", async event => {
 
 $("#admin-refresh").addEventListener("click", async () => {
   try { await adminLoadReports(); }
-  catch (error) { $("#admin-reports-result").textContent = "Meldungen konnten nicht geladen werden. Bitte erneut anmelden."; }
+  catch (error) { $("#admin-reports-result").textContent = window.ACCESS_PULSE_I18N.t("adminReportsLoadFailed"); }
 });
 
 $("#admin-logout").addEventListener("click", () => {
@@ -332,13 +332,13 @@ $("#admin-reports").addEventListener("click", async event => {
     const message = card.querySelector(".admin-report-message").textContent.trim();
     const matchingPlace = places.find(place => place.name.trim().toLocaleLowerCase("de") === placeName.toLocaleLowerCase("de"));
     if (!matchingPlace) {
-      $("#admin-reports-result").textContent = "Der Ort ist keinem bestehenden Ortsprofil eindeutig zugeordnet. Es wurde nichts veröffentlicht.";
+      $("#admin-reports-result").textContent = window.ACCESS_PULSE_I18N.t("reportUnmatched");
       return;
     }
     const approved = window.confirm("Diesen Hinweis nach deiner inhaltlichen Prüfung im öffentlichen Ortsprofil von " + matchingPlace.name + " anzeigen?\n\nDer Hinweis wird als Nutzerhinweis gekennzeichnet. Eine unabhängige Vor-Ort-Prüfung wird NICHT behauptet.");
     if (!approved) return;
     promoteButton.disabled = true;
-    promoteButton.textContent = "Wird übernommen …";
+    promoteButton.textContent = window.ACCESS_PULSE_I18N.t("reportPromoting");
     try {
       await supabaseRequest("accessibility_items", {
         method:"POST",
@@ -356,13 +356,13 @@ $("#admin-reports").addEventListener("click", async event => {
         headers:{Authorization:"Bearer " + adminAccessToken,"Prefer":"return=minimal"},
         body:JSON.stringify({status:"reviewed"})
       });
-      $("#admin-reports-result").textContent = "Hinweis wurde ins Ortsprofil übernommen und als geprüft markiert.";
+      $("#admin-reports-result").textContent = window.ACCESS_PULSE_I18N.t("reportPromoted");
       await adminLoadReports();
     } catch (error) {
-      $("#admin-reports-result").textContent = "Übernahme nicht vollständig möglich. Bitte Ortsprofil und Meldungsstatus prüfen, bevor du es erneut versuchst.";
+      $("#admin-reports-result").textContent = window.ACCESS_PULSE_I18N.t("reportPromoteFailed");
       console.error("ACCESS PULSE: report promotion failed:", error);
       promoteButton.disabled = false;
-      promoteButton.textContent = "Als Ortsinfo übernehmen";
+      promoteButton.textContent = window.ACCESS_PULSE_I18N.t("reportPromoteButton");
     }
     return;
   }
@@ -372,19 +372,19 @@ $("#admin-reports").addEventListener("click", async event => {
   const card = button.closest("[data-report-id]");
   const status = card.querySelector(".admin-status").value;
   button.disabled = true;
-  button.textContent = "Speichert …";
+  button.textContent = window.ACCESS_PULSE_I18N.t("saving");
   try {
     await supabaseRequest("reports?id=eq." + encodeURIComponent(card.dataset.reportId), {
       method:"PATCH",
       headers:{Authorization:"Bearer " + adminAccessToken,"Prefer":"return=minimal"},
       body:JSON.stringify({status})
     });
-    $("#admin-reports-result").textContent = "Status wurde gespeichert.";
+    $("#admin-reports-result").textContent = window.ACCESS_PULSE_I18N.t("statusSaved");
     await adminLoadReports();
   } catch (error) {
-    $("#admin-reports-result").textContent = "Status konnte nicht gespeichert werden. Bitte Anmeldung prüfen.";
+    $("#admin-reports-result").textContent = window.ACCESS_PULSE_I18N.t("statusSaveFailed");
     button.disabled = false;
-    button.textContent = "Status speichern";
+    button.textContent = window.ACCESS_PULSE_I18N.t("saveStatus");
   }
 });
 
