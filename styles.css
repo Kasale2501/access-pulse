@@ -230,3 +230,7 @@ html[dir="rtl"] .hero-brand-lockup{direction:rtl}
   outline: 3px solid var(--accent, #2457a6);
   outline-offset: 3px;
 }
+
+/* Language coverage indicator: keeps partial translation status visible. */
+.language-coverage-status{margin:0.25rem 0.75rem 0.5rem;font-size:.72rem;line-height:1.35;color:#536477;text-align:right;}
+.language-coverage-status[data-coverage="partial"]{color:#805b20;}
