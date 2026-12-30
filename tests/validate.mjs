@@ -33,12 +33,11 @@ assert.ok(i18n.includes("navigator.languages"), "First launch must consider the 
 assert.ok(i18n.includes("hasTranslation:"), "Translation completeness must be testable per key");
 assert.ok(html.includes('id="language-coverage-status"'), "Translation coverage must be visible to users");
 assert.ok(i18n.includes('coveragePartial:"Translation in progress'), "Partial languages must not be presented as complete");
-for (const key of keys) assert.ok(i18n.includes(key + ":"), "Missing central translation key: " + key);
-
 // Every translation key used by the static HTML must exist in the translation file.
 const keys = new Set([
   ...[...html.matchAll(/data-i18n="([^"]+)"/g)].map((match) => match[1]),
   ...[...html.matchAll(/data-i18n-placeholder="([^"]+)"/g)].map((match) => match[1]),
+  ...[...html.matchAll(/data-i18n-aria="([^"]+)"/g)].map((match) => match[1]),
 ]);
 for (const key of keys) {
   assert.ok(i18n.includes(key + ":"), "Missing translation key: " + key);
