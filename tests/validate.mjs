@@ -131,6 +131,7 @@ for (const key of keys) {
 }
 const runtimeKeys = new Set([
   ...[...app.matchAll(/ACCESS_PULSE_I18N\.t\("([^"]+)"/g)].map((match) => match[1]),
+  ...[...app.matchAll(/\bt\("([^"]+)"/g)].map((match) => match[1]),
   ...[...nativeEntry.matchAll(/ACCESS_PULSE_I18N\.t\("([^"]+)"/g)].map((match) => match[1]),
 ]);
 for (const key of runtimeKeys) {
@@ -139,6 +140,8 @@ for (const key of runtimeKeys) {
 }
 assert.deepEqual(Array.from(languageManager.completeLanguages), ["de","en"], "Only German and English may be marked complete");
 assert.equal(languageManager.getLanguage(),"de", "Device language should be selected on first launch");
+assert.equal(languageManager.hasTranslation("languageLabel","fr"),true,"Explicit partial-language keys must be detectable");
+assert.equal(languageManager.hasTranslation("heroCopy","fr"),false,"English fallback must not count as a completed French translation");
 languageManager.applyLanguage("fr");
 assert.equal(i18nContext.document.documentElement.lang,"fr", "Language switching must update the document language");
 assert.equal(translationNode.textContent,"Langue", "Language switching must update translated interface text");
