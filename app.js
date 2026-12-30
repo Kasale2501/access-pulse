@@ -420,7 +420,7 @@ function speakText(t,keep=assistantActive){
   const locale=speechLocale();
   const speakInBrowser=()=>{
     if(!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined"){
-      setVoiceStatus("Audioausgabe ist auf diesem Gerät derzeit nicht verfügbar. Bitte prüfe die installierte Sprachausgabe.");
+      setVoiceStatus(window.ACCESS_PULSE_I18N.t("audioUnavailable"));
       return;
     }
     try{
@@ -429,19 +429,19 @@ function speakText(t,keep=assistantActive){
       const u=new SpeechSynthesisUtterance(msg);u.lang=locale;u.rate=.96;u.pitch=1.0;
       const voice=matchingSpeechVoice(locale);
       if(voice)u.voice=voice;
-      u.onstart=()=>setVoiceStatus("Vorlesen läuft …");
-      u.onerror=e=>setVoiceStatus("Die Sprachausgabe wurde vom Gerät abgebrochen ("+(e.error||"unbekannter Fehler")+").");
-      u.onend=()=>{setVoiceStatus("Vorlesen beendet.");if(keep&&assistantActive)listenForNextTurn();};
+      u.onstart=()=>setVoiceStatus(window.ACCESS_PULSE_I18N.t("reading"));
+      u.onerror=e=>setVoiceStatus(window.ACCESS_PULSE_I18N.t("speechStartError",{error:e.error||"unknown error"}));
+      u.onend=()=>{setVoiceStatus(window.ACCESS_PULSE_I18N.t("readingFinished"));if(keep&&assistantActive)listenForNextTurn();};
       window.speechSynthesis.speak(u);
-      setVoiceStatus("Sprachausgabe wird gestartet …");
-    }catch(error){setVoiceStatus("Vorlesen konnte nicht gestartet werden: "+(error.message||"Gerätefehler"));}
+      setVoiceStatus(window.ACCESS_PULSE_I18N.t("speechStarting"));
+    }catch(error){setVoiceStatus(window.ACCESS_PULSE_I18N.t("speechStartError",{error:error.message||"device error"}));}
   };
   if(window.AccessPulseNativeSpeech){
-    setVoiceStatus("Gerätestimme wird gestartet …");
+    setVoiceStatus(window.ACCESS_PULSE_I18N.t("nativeStarting"));
     window.AccessPulseNativeSpeech.speak({text:msg,lang:locale,rate:.96,pitch:1.0})
-      .then(()=>{setVoiceStatus("Vorlesen beendet.");if(keep&&assistantActive)listenForNextTurn();})
+      .then(()=>{setVoiceStatus(window.ACCESS_PULSE_I18N.t("readingFinished"));if(keep&&assistantActive)listenForNextTurn();})
       .catch(error=>{
-        setVoiceStatus("Native Sprachausgabe nicht verfügbar. Ich versuche die Browser-Stimme …");
+        setVoiceStatus(window.ACCESS_PULSE_I18N.t("nativeUnavailable"));
         speakInBrowser();
       });
     return;
@@ -454,14 +454,14 @@ function stopVoice(){
   assistantActive=false;listeningPaused=false;if("speechSynthesis"in window)window.speechSynthesis.cancel();
   if(window.AccessPulseNativeSpeech){window.AccessPulseNativeSpeech.stopSpeech();window.AccessPulseNativeSpeech.stopListening();}
   if(speechRecognition&&isListening){try{speechRecognition.abort();}catch(_){}}
-  isListening=false;voiceStartButton.textContent="Sprachassistent starten";
-  setVoiceStatus("Sprachassistent beendet. Die Mikrofonaufnahme ist gestoppt.");
+  isListening=false;voiceStartButton.textContent=window.ACCESS_PULSE_I18N.t("voiceStartButton");
+  setVoiceStatus(window.ACCESS_PULSE_I18N.t("voiceEnded"));
 }
 function pauseVoice(){
-  if(window.AccessPulseNativeSpeech){window.AccessPulseNativeSpeech.stopSpeech();setVoiceStatus("Vorlesen pausiert. Beim Fortsetzen wird der aktuelle Text erneut vorgelesen.");return;}
-  if("speechSynthesis"in window&&window.speechSynthesis.speaking){window.speechSynthesis.pause();setVoiceStatus("Vorlesen pausiert. Sage Weiter oder nutze die Schaltfläche.");}else setVoiceStatus("Gerade wird nichts vorgelesen.");
+  if(window.AccessPulseNativeSpeech){window.AccessPulseNativeSpeech.stopSpeech();setVoiceStatus(window.ACCESS_PULSE_I18N.t("readingPausedNative"));return;}
+  if("speechSynthesis"in window&&window.speechSynthesis.speaking){window.speechSynthesis.pause();setVoiceStatus(window.ACCESS_PULSE_I18N.t("readingPaused"));}else setVoiceStatus(window.ACCESS_PULSE_I18N.t("nothingReading"));
 }
-function resumeVoice(){if(window.AccessPulseNativeSpeech&&lastSpokenText)speakText(lastSpokenText);else if("speechSynthesis"in window&&window.speechSynthesis.paused)window.speechSynthesis.resume();else if(lastSpokenText)speakText(lastSpokenText);else announceVoice("Es gibt noch keinen Text zum Fortsetzen.");}
+function resumeVoice(){if(window.AccessPulseNativeSpeech&&lastSpokenText)speakText(lastSpokenText);else if("speechSynthesis"in window&&window.speechSynthesis.paused)window.speechSynthesis.resume();else if(lastSpokenText)speakText(lastSpokenText);else announceVoice(window.ACCESS_PULSE_I18N.t("noTextResume"));}
 function currentProfile(){return $("#profil").hidden?null:places.find(p=>p.name===$("#profile-name").textContent)||null;}
 function norm(t){return String(t||"").toLocaleLowerCase("de-DE").replace(/[.,!?;:]/g," ").replace(/\s+/g," ").trim();}
 function itemText(x){return (Array.isArray(x)?x[0]:x.title)+". "+(Array.isArray(x)?x[1]:x.description)+". "+(Array.isArray(x)?"Angabe des Museums, nicht unabhängig vor Ort geprüft.":(x.sourceLabel||"Quellenstatus nicht angegeben")+".");}
@@ -526,7 +526,7 @@ function showVoiceSearch(q){
 }
 function openVoiceResult(i){const p=lastSearchResults[i];if(!p){announceVoice("Diesen Treffer gibt es nicht. Suche zuerst nach einem Ort.");return;}showProfile(p.id);announceVoice("Ich öffne "+p.name+" in "+p.city+". Was möchtest du wissen?");}
 function runVoiceCommand(raw){
- const q=norm(raw);if(!q){announceVoice("Ich habe nichts verstanden. Bitte wiederhole deine Frage.");return;}
+ let q=norm(raw);const lang=window.ACCESS_PULSE_I18N.getLanguage();if(lang==="en"){q=q.replace(/\\b(stop|stop assistant)\\b/g,"stopp").replace(/\\b(pause)\\b/g,"pause").replace(/\\b(resume|continue|keep going)\\b/g,"weiter").replace(/\\b(repeat|say that again)\\b/g,"wiederhole").replace(/\\b(help|what can I ask)\\b/g,"hilfe").replace(/\\b(go back|back|home)\\b/g,"zurück").replace(/\\b(read current page|read the page|read everything)\\b/g,"lies die seite").replace(/\\b(open the first place|open first result)\\b/g,"öffne den ersten ort").replace(/\\b(find|search for|search)\\b/g,"suche").replace(/\\b(report|send feedback)\\b/g,"melde").replace(/\\b(toilet)\\b/g,"toilette").replace(/\\b(wheelchair)\\b/g,"rollstuhl").replace(/\\b(parking)\\b/g,"parkplatz").replace(/\\b(verified|confirmed)\\b/g,"bestätigt");}if(!q){announceVoice("Ich habe nichts verstanden. Bitte wiederhole deine Frage.");return;}
  if(/\b(stopp|stop|assistent beenden|sprachassistent beenden|abbrechen)\b/.test(q)){stopVoice();return;}
  if(/\b(pause|pausieren|halt an)\b/.test(q)){pauseVoice();return;}
  if(/\b(weiter|fortsetzen|weiterlesen)\b/.test(q)){resumeVoice();return;}
@@ -559,7 +559,7 @@ function listenForNextTurn(){
    else setVoiceStatus("Ich habe nichts verstanden. Du kannst es erneut versuchen.");
    if(assistantActive&&!listeningPaused)window.setTimeout(listenForNextTurn,800);
   }).catch(error=>{
-   isListening=false;assistantActive=false;voiceStartButton.textContent="Sprachassistent starten";
+   isListening=false;assistantActive=false;voiceStartButton.textContent=window.ACCESS_PULSE_I18N.t("voiceStartButton");
    setVoiceStatus("Native Spracheingabe nicht verfügbar: "+(error.message||"Bitte prüfe die Sprachdienste des Geräts."));
   });
   return;
@@ -569,34 +569,34 @@ function listenForNextTurn(){
  if(!R){assistantActive=false;voiceStartButton.textContent="Sprachassistent starten";setVoiceStatus("Dieser Browser unterstützt keine Spracheingabe. Vorlesen bleibt verfügbar.");return;}
  try{
   speechRecognition=new R();speechRecognition.lang=speechLocale();speechRecognition.interimResults=false;speechRecognition.maxAlternatives=1;speechRecognition.continuous=false;
-  speechRecognition.onstart=()=>{isListening=true;setVoiceStatus("Mikrofon aktiv. Ich höre zu. Stelle deine Frage oder sage einen Befehl.");};
+  speechRecognition.onstart=()=>{isListening=true;setVoiceStatus(window.ACCESS_PULSE_I18N.t("micActive"));};
   speechRecognition.onresult=e=>{const t=e.results[e.results.length-1][0].transcript;setVoiceStatus("Erkannt: "+t);runVoiceCommand(t);};
   speechRecognition.onerror=e=>{
-   const m={"not-allowed":"Mikrofonzugriff nicht erlaubt. Prüfe die Website-Berechtigung in Chrome.","service-not-allowed":"Der Sprachdienst ist nicht verfügbar.","no-speech":"Ich habe nichts gehört. Ich starte einen neuen Hörversuch.","network":"Die Spracherkennung hat ein Netzwerkproblem. Prüfe die Verbindung und starte sie erneut.","audio-capture":"Es wurde kein verwendbares Mikrofon gefunden.","language-not-supported":"Die gewählte Sprache wird nicht unterstützt."};
+   const m={"not-allowed":window.ACCESS_PULSE_I18N.t("micDenied"),"service-not-allowed":window.ACCESS_PULSE_I18N.t("speechServiceUnavailable"),"no-speech":window.ACCESS_PULSE_I18N.t("noSpeech"),"network":window.ACCESS_PULSE_I18N.t("networkProblem"),"audio-capture":window.ACCESS_PULSE_I18N.t("noMicrophone"),"language-not-supported":window.ACCESS_PULSE_I18N.t("unsupportedLanguage")};
    setVoiceStatus(m[e.error]||("Spracheingabe fehlgeschlagen: "+e.error));
    if(["not-allowed","service-not-allowed","audio-capture","language-not-supported","network"].includes(e.error)){assistantActive=false;voiceStartButton.textContent="Sprachassistent starten";}
   };
   speechRecognition.onend=()=>{isListening=false;if(assistantActive&&!listeningPaused&&!(window.speechSynthesis&&window.speechSynthesis.speaking))window.setTimeout(listenForNextTurn,700);};
-  setVoiceStatus("Mikrofon wird aktiviert …");
+  setVoiceStatus(window.ACCESS_PULSE_I18N.t("micStarting"));
   speechRecognition.start();
- }catch(error){isListening=false;setVoiceStatus("Sprachsteuerung konnte nicht gestartet werden ("+(error.name||"Fehler")+"). Prüfe HTTPS und die Mikrofonberechtigung.");}
+ }catch(error){isListening=false;setVoiceStatus(window.ACCESS_PULSE_I18N.t("voiceStartError",{error:error.name||"error"}));}
 }
 async function startVoice(){
  if(assistantActive){
-  if(!listeningPaused){listeningPaused=true;voiceStartButton.textContent="Zuhören fortsetzen";if(isListening&&speechRecognition){try{speechRecognition.stop();}catch(_){}}setVoiceStatus("Zuhören pausiert. Die Sprachausgabe kann weiter genutzt werden.");}
-  else{listeningPaused=false;voiceStartButton.textContent="Zuhören pausieren";listenForNextTurn();}
+  if(!listeningPaused){listeningPaused=true;voiceStartButton.textContent=window.ACCESS_PULSE_I18N.t("voiceContinueButton");if(isListening&&speechRecognition){try{speechRecognition.stop();}catch(_){}}setVoiceStatus("Zuhören pausiert. Die Sprachausgabe kann weiter genutzt werden.");}
+  else{listeningPaused=false;voiceStartButton.textContent=window.ACCESS_PULSE_I18N.t("voicePauseButton");listenForNextTurn();}
   return;
  }
  if(window.AccessPulseNativeSpeech){
   assistantActive=true;listeningPaused=false;voiceStartButton.textContent="Zuhören pausieren";
-  setVoiceStatus("Native Sprachsteuerung wird vorbereitet. Bitte erlaube den Mikrofonzugriff.");
+  setVoiceStatus(window.ACCESS_PULSE_I18N.t("nativeVoicePreparing"));
   try{await window.AccessPulseNativeSpeech.prepare();listenForNextTurn();}
-  catch(error){assistantActive=false;voiceStartButton.textContent="Sprachassistent starten";setVoiceStatus("Sprachsteuerung konnte nicht gestartet werden: "+(error.message||"Bitte prüfe die Geräteeinstellungen."));}
+  catch(error){assistantActive=false;voiceStartButton.textContent="Sprachassistent starten";setVoiceStatus(window.ACCESS_PULSE_I18N.t("voicePrepareError",{error:error.message||window.ACCESS_PULSE_I18N.t("deviceSettings")}));}
   return;
  }
- if(!window.isSecureContext){setVoiceStatus("Mikrofonzugriff benötigt HTTPS. Öffne ACCESS PULSE über die sichere https://-Adresse.");return;}
+ if(!window.isSecureContext){setVoiceStatus(window.ACCESS_PULSE_I18N.t("micHttps"));return;}
  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!Recognition){setVoiceStatus("Dieser Browser stellt keine kompatible Spracheingabe bereit. Vorlesen kann weiterhin funktionieren. Bitte prüfe, ob eine aktuelle Browser-Version die Sprachsteuerung unterstützt.");return;}
+ if(!Recognition){setVoiceStatus(window.ACCESS_PULSE_I18N.t("noRecognition"));return;}
  // SpeechRecognition muss möglichst direkt aus der Nutzeraktion starten.
  // Chrome fordert die Mikrofonfreigabe selbst an; ein vorgeschaltetes
  // getUserMedia-await kann die Browser-Aktivierung verlieren.
