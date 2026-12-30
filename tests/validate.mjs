@@ -71,6 +71,7 @@ assert.equal(packageJson.devDependencies.esbuild, "0.28.2");
 const nativeEntry = read("../native-entry.js");
 assert.ok(nativeEntry.includes("@capacitor-community/speech-recognition"));
 assert.ok(nativeEntry.includes("@capacitor-community/text-to-speech"));
+assert.ok(nativeEntry.includes("window.ACCESS_PULSE_I18N.t"), "Native speech prompts and permission errors must use the selected UI language");
 assert.ok(app.includes("window.AccessPulseNativeSpeech"), "App must use the native speech bridge when available");
 assert.ok(app.includes("function setupPersonalNeeds"), "Personal needs must load and persist locally");
 assert.ok(app.includes("access-pulse-need-"), "Personal needs must use device-local storage");
