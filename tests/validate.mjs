@@ -103,7 +103,7 @@ assert.ok(app.includes("function readAloudText"), "Section reader must extract r
 assert.ok(app.includes("function setupSectionReading"), "Static content sections must get individual read buttons");
 assert.ok(app.includes("addReadAloudButton(node"), "Dynamic place profile sections must get individual read buttons");
 assert.ok(app.includes("speakInBrowser"), "Native TTS failures must fall back to browser speech synthesis");
-assert.ok(app.includes("Read this section"), "Section reading must expose an accessible control label");
+assert.ok(app.includes('t("readSection")'), "Section reading label must come from the central translation manager");
 console.log("ACCESS PULSE speech checks passed: section controls and browser TTS fallback.");
 
 // Verify that every translated static HTML label has an explicit German and English value.
