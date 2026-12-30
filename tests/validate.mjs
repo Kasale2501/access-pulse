@@ -104,3 +104,24 @@ assert.ok(app.includes("addReadAloudButton(node"), "Dynamic place profile sectio
 assert.ok(app.includes("speakInBrowser"), "Native TTS failures must fall back to browser speech synthesis");
 assert.ok(app.includes("Read this section"), "Section reading must expose an accessible control label");
 console.log("ACCESS PULSE speech checks passed: section controls and browser TTS fallback.");
+
+// Verify that every translated static HTML label has an explicit German and English value.
+const vmI18n = await import("node:vm");
+const i18nContext = {
+  document:{documentElement:{},querySelectorAll:()=>[],getElementById:()=>null,dispatchEvent:()=>{}},
+  navigator:{languages:["de-DE"],language:"de-DE"},
+  localStorage:{getItem:()=>null,setItem:()=>{}},
+  window:{},CustomEvent:class { constructor(type,options){this.type=type;this.detail=options?.detail;} }
+};
+vmI18n.runInNewContext(i18n,i18nContext);
+const languageManager = i18nContext.window.ACCESS_PULSE_I18N;
+assert.ok(languageManager, "Central language manager must initialize");
+for (const key of keys) {
+  assert.ok(languageManager.hasTranslation(key,"de"), "German translation missing: " + key);
+  assert.ok(languageManager.hasTranslation(key,"en"), "English translation missing: " + key);
+}
+assert.deepEqual(Array.from(languageManager.completeLanguages), ["de","en"], "Only German and English may be marked complete");
+assert.equal(languageManager.getLanguage(),"de", "Device language should be selected on first launch");
+assert.ok(app.includes('fr:"fr-FR",nl:"nl-NL",pl:"pl-PL",cs:"cs-CZ",da:"da-DK",lb:"lb-LU",it:"it-IT"'), "Speech locale must include all agreed languages");
+assert.ok(app.includes('p.description') && app.includes('p.sourceUrl'), "Original place descriptions and source URLs must remain available without UI translation");
+console.log("ACCESS PULSE language checks passed: nine languages, German/English key coverage, local preference and speech locale.");
