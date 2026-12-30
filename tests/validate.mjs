@@ -129,6 +129,14 @@ for (const key of keys) {
   assert.ok(languageManager.hasTranslation(key,"de"), "German translation missing: " + key);
   assert.ok(languageManager.hasTranslation(key,"en"), "English translation missing: " + key);
 }
+const runtimeKeys = new Set([
+  ...[...app.matchAll(/ACCESS_PULSE_I18N\.t\("([^"]+)"/g)].map((match) => match[1]),
+  ...[...nativeEntry.matchAll(/ACCESS_PULSE_I18N\.t\("([^"]+)"/g)].map((match) => match[1]),
+]);
+for (const key of runtimeKeys) {
+  assert.ok(languageManager.hasTranslation(key,"de"), "German runtime translation missing: " + key);
+  assert.ok(languageManager.hasTranslation(key,"en"), "English runtime translation missing: " + key);
+}
 assert.deepEqual(Array.from(languageManager.completeLanguages), ["de","en"], "Only German and English may be marked complete");
 assert.equal(languageManager.getLanguage(),"de", "Device language should be selected on first launch");
 languageManager.applyLanguage("fr");
