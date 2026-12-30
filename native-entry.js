@@ -7,13 +7,13 @@ const localeBase = (locale) => String(locale || "de-DE").toLowerCase().split("-"
 window.AccessPulseNativeSpeech = {
   async prepare() {
     const availability = await SpeechRecognition.available();
-    if (!availability.available) throw new Error("Die Spracherkennung ist auf diesem Gerät nicht verfügbar.");
+    if (!availability.available) throw new Error(window.ACCESS_PULSE_I18N.t("nativeSpeechUnavailable"));
     let permission = await SpeechRecognition.checkPermissions();
     if (permission.speechRecognition !== "granted") {
       permission = await SpeechRecognition.requestPermissions();
     }
     if (permission.speechRecognition !== "granted") {
-      throw new Error("Die Mikrofon- bzw. Spracherkennungsberechtigung wurde nicht erteilt.");
+      throw new Error(window.ACCESS_PULSE_I18N.t("nativePermissionDenied"));
     }
     return true;
   },
@@ -21,7 +21,7 @@ window.AccessPulseNativeSpeech = {
     const result = await SpeechRecognition.start({
       language,
       maxResults: 1,
-      prompt: "ACCESS PULSE – Bitte sprich jetzt.",
+      prompt: window.ACCESS_PULSE_I18N.t("nativeSpeechPrompt"),
       partialResults: false,
       popup: true
     });
