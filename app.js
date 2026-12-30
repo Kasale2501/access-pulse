@@ -258,7 +258,7 @@ async function adminLoadReports() {
     target.innerHTML = '<p class="muted">' + escapeHtml(window.ACCESS_PULSE_I18N.t("noReports")) + '</p>';
   } else {
     target.innerHTML = rows.map(report => {
-      const created = new Date(report.created_at).toLocaleString("de-DE");
+      const created = new Date(report.created_at).toLocaleString(document.documentElement.lang || "de");
       return '<article class="admin-report" data-report-id="' + escapeHtml(report.id) + '">' +
         '<div class="admin-report-head"><strong>' + escapeHtml(report.place_name) + '</strong><span>' + escapeHtml(created) + '</span></div>' +
         '<p class="admin-report-type">' + escapeHtml(report.report_type) + '</p>' +
@@ -268,9 +268,9 @@ async function adminLoadReports() {
         '<option value="reviewed"' + (report.status === "reviewed" ? " selected" : "") + '>' + escapeHtml(window.ACCESS_PULSE_I18N.t("statusReviewed")) + '</option>' +
         '<option value="resolved"' + (report.status === "resolved" ? " selected" : "") + '>' + escapeHtml(window.ACCESS_PULSE_I18N.t("statusResolved")) + '</option>' +
         '<option value="rejected"' + (report.status === "rejected" ? " selected" : "") + '>' + escapeHtml(window.ACCESS_PULSE_I18N.t("statusRejected")) + '</option>' +
-        '</select></label><button class="secondary-button admin-save" type="button">Status speichern</button>' +
+        '</select></label><button class="secondary-button admin-save" type="button">' + escapeHtml(window.ACCESS_PULSE_I18N.t("saveStatus")) + '</button>' +
         (report.report_type === "Neue Information zur Zugänglichkeit" && report.status === "pending" ?
-          '<button class="secondary-button admin-promote" type="button">Als Ortsinfo übernehmen</button>' : '') +
+          '<button class="secondary-button admin-promote" type="button">' + escapeHtml(window.ACCESS_PULSE_I18N.t("reportPromoteButton")) + '</button>' : '') +
         '</article>';
     }).join("");
   }
