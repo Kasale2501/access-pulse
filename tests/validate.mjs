@@ -38,6 +38,7 @@ const keys = new Set([
   ...[...html.matchAll(/data-i18n="([^"]+)"/g)].map((match) => match[1]),
   ...[...html.matchAll(/data-i18n-placeholder="([^"]+)"/g)].map((match) => match[1]),
   ...[...html.matchAll(/data-i18n-aria="([^"]+)"/g)].map((match) => match[1]),
+  ...[...html.matchAll(/data-i18n-content="([^"]+)"/g)].map((match) => match[1]),
 ]);
 for (const key of keys) {
   assert.ok(i18n.includes(key + ":"), "Missing translation key: " + key);
