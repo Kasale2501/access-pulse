@@ -469,7 +469,7 @@ function itemText(x){return (Array.isArray(x)?x[0]:x.title)+". "+(Array.isArray(
 function readAloudText(element){
  const clone=element.cloneNode(true);
  clone.querySelectorAll("button,input,select,textarea,nav,footer,.read-section-button,[aria-hidden='true'],[hidden]").forEach(node=>node.remove());
- return String(clone.innerText||clone.textContent||"").replace(/\\s+/g," ").trim();
+ return String(clone.innerText||clone.textContent||"").replace(/\s+/g," ").trim();
 }
 function readSection(element,label){
  const text=readAloudText(element);
