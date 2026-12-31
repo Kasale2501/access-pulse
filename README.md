@@ -25,6 +25,15 @@ ACCESS PULSE wird als internationale, inklusive persönliche Assistenzplattform 
 - Im Frontend wird ausschließlich der öffentliche Supabase Publishable Key verwendet. Ein Secret-/Service-Role-Key gehört niemals in die Web-App.
 - Der öffentliche Lesezugriff auf Ortsdaten und das öffentliche Einreichen von Hinweisen sind durch Row Level Security begrenzt. Besucher erhalten keine Schreibrechte auf Ortsprofile.
 
+## Freiwillige Übersetzung von Meldungen
+
+- Bei Meldungen kann die absendende Person die Textsprache angeben und optional ausdrücklich einer Übertragung genau dieses Meldungstextes an einen externen Übersetzungsdienst zustimmen.
+- Die Übersetzung wird ausschließlich durch eine angemeldete Administration ausgelöst und zunächst ins Englische erstellt. Ohne Einwilligung wird kein Text an den Übersetzungsdienst übertragen.
+- Originaltext und Übersetzung werden getrennt gespeichert. Die Übersetzung ist als maschinell übersetzt gekennzeichnet und ändert niemals Prüf- oder Verifizierungsstatus.
+- Die Datenbankmigration und Edge Function liegen im Entwicklungszweig. Sie werden nicht automatisch auf das produktive Supabase-Projekt angewendet oder bereitgestellt.
+- Die Übersetzungsfunktion bleibt deaktiviert, bis ein kostenloser, datenschutzrechtlich geprüfter HTTPS-Endpunkt als Supabase-Edge-Function-Secret `TRANSLATION_API_URL` eingerichtet ist. Der offizielle gehostete LibreTranslate-Dienst erfordert einen kostenpflichtigen API-Schlüssel; daher wird er nicht automatisch verwendet.
+- ACCESS PULSE sendet keine Meldung an einen Anbieter, solange kein solcher Endpunkt eingerichtet und die Einwilligung für genau diese Meldung erteilt wurde.
+
 ## Kostenlos veröffentlichen und testen
 
 Die Testversion ist über den oben genannten Link öffentlich erreichbar. Sie kann an Testpersonen weitergegeben werden. Für Rückmeldungen bitte keine Passwörter, Gesundheitsdaten oder andere vertrauliche persönliche Informationen in das Meldeformular eintragen.
