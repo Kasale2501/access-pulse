@@ -1,0 +1,24 @@
+{
+  "name": "access-pulse",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ACCESS PULSE cross-platform mobile application",
+  "scripts": {
+    "prepare:web": "node scripts/prepare-web.mjs",
+    "cap:add:android": "npm run prepare:web && cap add android",
+    "cap:add:ios": "npm run prepare:web && cap add ios",
+    "cap:sync": "npm run prepare:web && cap sync",
+    "test": "node tests/validate.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.7.2",
+    "@capacitor/core": "8.7.2",
+    "@capacitor/ios": "8.7.2",
+    "@capacitor-community/speech-recognition": "8.0.0",
+    "@capacitor-community/text-to-speech": "8.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.7.2",
+    "esbuild": "0.28.2"
+  }
+}

@@ -66,16 +66,63 @@ async function loadPlaces() {
 
 const list = $("#places-list"), search = $("#search-input"), empty = $("#empty-state");
 let activeFilter = "alle";
+function getPlaceAccessibilityFacts(place) {
+  const items = (place.items || []).filter(item => {
+    if (Array.isArray(item)) return true;
+    const source = String(item.sourceLabel || "").toLocaleLowerCase("de");
+    return item.independentlyVerified === true || /museum|offiziell|amtlich|quelle/.test(source);
+  }).map(item => Array.isArray(item) ? item.join(" ") : (String(item.title || "") + " " + String(item.description || "")));
+  const text = items.join(" ").toLocaleLowerCase("de");
+  const has = pattern => pattern.test(text);
+  // Only explicit statements are positive evidence. Missing details stay unknown.
+  return {
+    stepFree: has(/ebenerdig/) && has(/mit dem rollstuhl erreichbar/),
+    wheelchairToilet: has(/rollstuhlgeeignete toilette/),
+    tactileInfo: has(/taktile objekte/) || has(/führungen zum anfassen/),
+    signLanguage: has(/führungen in deutscher gebärdensprache/) || has(/dgs-tour/),
+    quietSpace: null
+  };
+}
+function getPersonalNeeds() {
+  const ids = ["stepFree", "wheelchairToilet", "tactileInfo", "signLanguage", "quietSpace"];
+  const profile = {};
+  ids.forEach(id => { profile[id] = document.getElementById("need-" + id)?.checked === true; });
+  return profile;
+}
+function getMatchCopy(result) {
+  const t = window.ACCESS_PULSE_I18N.t;
+  const words = {title:t("matchTitle"),met:t("matchMet"),unknown:t("matchUnknown"),notMet:t("matchNotMet"),none:t("matchNone"),note:t("matchNote")};
+  return {words, summary: result.total ? result.matched.length + " " + words.met + " · " + result.unknown.length + " " + words.unknown + (result.notMet.length ? " · " + result.notMet.length + " " + words.notMet : "") : words.none};
+}
+function renderProfileMatch(place) {
+  const target = document.getElementById("profile-match");
+  if (!target || !window.AccessPulseMatching) return;
+  const profile = getPersonalNeeds();
+  const result = window.AccessPulseMatching.evaluate(profile, getPlaceAccessibilityFacts(place));
+  if (!result.total) { target.hidden = true; target.innerHTML = ""; return; }
+  const copy = getMatchCopy(result);
+  target.hidden = false;
+  target.innerHTML = '<h3>' + copy.words.title + '</h3><p class="match-summary">' + escapeHtml(copy.summary) + '</p>' +
+    '<ul class="match-list">' + result.items.map(item => { const key = ({stepFree:"needStepFree",wheelchairToilet:"needWheelchairToilet",tactileInfo:"needTactileInfo",signLanguage:"needSignLanguage",quietSpace:"needQuietSpace"})[item.id]; return '<li class="match-' + item.status + '"><strong>' + escapeHtml(window.ACCESS_PULSE_I18N.t(key)) + '</strong><span>' +
+      (item.status === "met" ? "✓ " + copy.words.met : item.status === "not-met" ? "× " + copy.words.notMet : "? " + copy.words.unknown) +
+    '</span></li>'; }).join("") + '</ul><p class="match-note">' + copy.words.note + '</p>';
+}
 function renderPlaces() {
   const q = search.value.trim().toLocaleLowerCase("de");
   const matches = places.filter(p => (activeFilter === "alle" || p.category === activeFilter) &&
     (p.name + " " + p.city + " " + p.categoryLabel).toLocaleLowerCase("de").includes(q));
-  list.innerHTML = matches.map(p => '<button class="place-card" type="button" data-place="' + escapeHtml(p.id) + '">' +
+  list.innerHTML = matches.map(p => {
+    const profile = getPersonalNeeds();
+    const result = window.AccessPulseMatching ? window.AccessPulseMatching.evaluate(profile, getPlaceAccessibilityFacts(p)) : {total:0};
+    const copy = result.total ? getMatchCopy(result) : null;
+    const matchLine = copy ? '<small class="match-mini">' + escapeHtml(copy.summary) + '</small>' : '';
+    return '<button class="place-card" type="button" data-place="' + escapeHtml(p.id) + '">' +
     '<span class="place-symbol" aria-hidden="true">' + escapeHtml(p.icon) + '</span><span class="place-info"><strong>' +
-    escapeHtml(p.name) + '</strong><small>' + escapeHtml(p.city) + ' · ' + escapeHtml(p.categoryLabel) +
-    '</small><small class="quality-mini"><i></i>' + escapeHtml(p.quality) +
-    '</small></span><span class="place-arrow" aria-hidden="true">›</span></button>').join("");
-  $("#result-count").textContent = matches.length + " " + (matches.length === 1 ? "Ort" : "Orte");
+    escapeHtml(p.name) + '</strong><small>' + escapeHtml(p.city) + ' · ' + escapeHtml(p.category==="museum"?window.ACCESS_PULSE_I18N.t("categoryMuseum"):p.category==="freizeit"?window.ACCESS_PULSE_I18N.t("categoryLeisure"):window.ACCESS_PULSE_I18N.t("categoryService")) +
+    '</small><small class="quality-mini"><i></i>' + escapeHtml(/geprüft/i.test(p.quality||"")?window.ACCESS_PULSE_I18N.t("qualityVerified"):/teilweise/i.test(p.quality||"")?window.ACCESS_PULSE_I18N.t("qualityPartial"):window.ACCESS_PULSE_I18N.t("qualityOpen")) +
+    '</small>' + matchLine + '</span><span class="place-arrow" aria-hidden="true">›</span></button>';
+  }).join("");
+  $("#result-count").textContent = matches.length === 1 ? window.ACCESS_PULSE_I18N.t("resultCountOne") : window.ACCESS_PULSE_I18N.t("resultCountMany",{count:matches.length});
   empty.hidden = matches.length > 0;
 }
 
@@ -83,14 +130,16 @@ function showProfile(id) {
   const p = places.find(x => x.id === id);
   if (!p) return;
   $("#profile-name").textContent = p.name;
-  $("#profile-location").textContent = p.city + " · " + p.categoryLabel;
+  renderProfileMatch(p);
+  $("#profile-location").textContent = p.city + " · " + (p.category==="museum"?window.ACCESS_PULSE_I18N.t("categoryMuseum"):p.category==="freizeit"?window.ACCESS_PULSE_I18N.t("categoryLeisure"):window.ACCESS_PULSE_I18N.t("categoryService"));
   const status = $("#profile-status");
-  status.textContent = p.quality || "Noch offen";
+  const qualityDisplay = /geprüft/i.test(p.quality||"") ? window.ACCESS_PULSE_I18N.t("qualityVerified") : /teilweise/i.test(p.quality||"") ? window.ACCESS_PULSE_I18N.t("qualityPartial") : window.ACCESS_PULSE_I18N.t("qualityOpen");
+  status.textContent = qualityDisplay;
   status.classList.remove("status-open", "status-partial", "status-verified");
   const qualityText = String(p.quality || "").toLocaleLowerCase("de");
   status.classList.add(qualityText.includes("geprüft") ? "status-verified" :
     qualityText.includes("teilweise") ? "status-partial" : "status-open");
-  $("#quality-label").textContent = p.quality;
+  $("#quality-label").textContent = qualityDisplay;
   $("#quality-description").textContent = p.description;
   $("#accessibility-items").innerHTML = p.items.map(item => {
     const title = Array.isArray(item) ? item[0] : item.title;
@@ -100,10 +149,14 @@ function showProfile(id) {
       '</strong><small>' + escapeHtml(description) + '</small><span class="access-status">' +
       escapeHtml(sourceLabel) + '</span></div></div>';
   }).join("");
-  const checked = p.sourceCheckedAt ? new Date(p.sourceCheckedAt + "T00:00:00").toLocaleDateString("de-DE") : "nicht angegeben";
-  const source = p.sourceUrl ? '<a href="' + escapeHtml(p.sourceUrl) + '" target="_blank" rel="noopener noreferrer">Quelle öffnen</a>' : "Keine externe Quelle hinterlegt";
-  $(".source-note").innerHTML = "<strong>Quelle und Einordnung:</strong> " + escapeHtml(p.description) +
-    " Quellenprüfung: " + checked + ". " + source + ".";
+  document.querySelectorAll("#profil .profile-top,#profil .quality-card,#profil .access-item,#profil .source-note").forEach((node,index)=>{
+    const heading=node.querySelector("h2,h3,strong");
+    addReadAloudButton(node,heading?.innerText||window.ACCESS_PULSE_I18N.t("placeInformation",{number:index+1}));
+  });
+  const checked = p.sourceCheckedAt ? new Date(p.sourceCheckedAt + "T00:00:00").toLocaleDateString(document.documentElement.lang || "de") : window.ACCESS_PULSE_I18N.t("unknown");
+  const source = p.sourceUrl ? '<a href="' + escapeHtml(p.sourceUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(window.ACCESS_PULSE_I18N.t("openSource")) + '</a>' : escapeHtml(window.ACCESS_PULSE_I18N.t("noSource"));
+  $(".source-note").innerHTML = "<strong>" + escapeHtml(window.ACCESS_PULSE_I18N.t("sourceAndContext")) + ":</strong> " + escapeHtml(p.description) +
+    " " + escapeHtml(window.ACCESS_PULSE_I18N.t("checkedDate")) + ": " + checked + ". " + source + ".";
   $("#orte").hidden = true; $("#start").hidden = true; $("#vertrauen").hidden = true; $(".report-section").hidden = true;
   $("#profil").hidden = false; $("#report-form-section").hidden = true;
   window.scrollTo({top:0, behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
@@ -129,6 +182,8 @@ const trustProfileLink = $("#trust-profile-link");
 if (trustProfileLink) trustProfileLink.addEventListener("click", e => { e.preventDefault(); showProfile("zeppelin-museum"); });
 function openReport(place = "") {
   showMain({scroll:false}); $("#report-form-section").hidden = false; $("#report-place").value = place;
+  $("#report-source-language").value = window.ACCESS_PULSE_I18N.getLanguage();
+  $("#report-translation-consent").checked = false;
   $("#report-result").hidden = true;
   $("#report-form-section").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
   $("#report-place").focus({preventScroll:true});
@@ -146,25 +201,31 @@ $("#report-form").addEventListener("submit", async e => {
   const data = Object.fromEntries(new FormData(form).entries());
   if (data.place.trim().length < 2 || data.message.trim().length < 10) {
     $("#report-result").hidden = false;
-    $("#report-result").textContent = "Bitte nenne einen Ort und beschreibe deinen Hinweis mit mindestens 10 Zeichen.";
+    $("#report-result").textContent = window.ACCESS_PULSE_I18N.t("formValidation");
     return;
   }
-  button.disabled = true; button.textContent = "Wird gesendet …";
+  button.disabled = true; button.textContent = window.ACCESS_PULSE_I18N.t("sending");
   try {
     await supabaseRequest("reports", {
       method:"POST", headers:{"Prefer":"return=minimal"},
-      body:JSON.stringify({place_name:data.place.trim(), report_type:data.type, message:data.message.trim()})
+      body:JSON.stringify({
+        place_name:data.place.trim(), report_type:data.type, message:data.message.trim(),
+        source_language:data.source_language,
+        translation_consent:data.translation_consent === "on" && !["de","en"].includes(data.source_language),
+        translation_consent_at:data.translation_consent === "on" && !["de","en"].includes(data.source_language) ? new Date().toISOString() : null,
+        translation_status:data.translation_consent === "on" && !["de","en"].includes(data.source_language) ? "pending" : (["de","en"].includes(data.source_language) ? "not_required" : "not_requested")
+      })
     });
     $("#report-result").hidden = false;
-    $("#report-result").textContent = "Vielen Dank! Dein Hinweis wurde zur Prüfung übermittelt. Er ist noch nicht öffentlich sichtbar.";
+    $("#report-result").textContent = window.ACCESS_PULSE_I18N.t("reportSuccess");
     form.reset();
   } catch (error) {
     $("#report-result").hidden = false;
-    $("#report-result").textContent = "Der Hinweis konnte gerade nicht online übermittelt werden. Bitte prüfe deine Internetverbindung und versuche es erneut.";
+    $("#report-result").textContent = window.ACCESS_PULSE_I18N.t("reportFailure");
     console.error("ACCESS PULSE report submission failed:", error);
   } finally {
     button.disabled = false;
-    button.innerHTML = 'Hinweis senden <span aria-hidden="true">→</span>';
+    button.innerHTML = escapeHtml(window.ACCESS_PULSE_I18N.t("reportSubmit")) + ' <span aria-hidden="true">→</span>';
   }
 });
 
@@ -196,32 +257,35 @@ function setAdminMessage(message, isError = false) {
 
 async function adminLoadReports() {
   const target = $("#admin-reports");
-  $("#admin-reports-result").textContent = "Meldungen werden geladen …";
+  $("#admin-reports-result").textContent = window.ACCESS_PULSE_I18N.t("loadingReports");
   const rows = await supabaseRequest(
-    "reports?select=id,place_name,report_type,message,status,created_at&order=created_at.desc",
+    "reports?select=id,place_name,report_type,message,status,created_at,source_language,translation_consent,translation_status,report_translations(target_language,translated_text,provider,created_at)&order=created_at.desc",
     {headers:{Authorization:"Bearer " + adminAccessToken}}
   );
   if (!rows.length) {
-    target.innerHTML = '<p class="muted">Noch keine Meldungen vorhanden.</p>';
+    target.innerHTML = '<p class="muted">' + escapeHtml(window.ACCESS_PULSE_I18N.t("noReports")) + '</p>';
   } else {
     target.innerHTML = rows.map(report => {
-      const created = new Date(report.created_at).toLocaleString("de-DE");
+      const created = new Date(report.created_at).toLocaleString(document.documentElement.lang || "de");
       return '<article class="admin-report" data-report-id="' + escapeHtml(report.id) + '">' +
         '<div class="admin-report-head"><strong>' + escapeHtml(report.place_name) + '</strong><span>' + escapeHtml(created) + '</span></div>' +
         '<p class="admin-report-type">' + escapeHtml(report.report_type) + '</p>' +
         '<p class="admin-report-message">' + escapeHtml(report.message) + '</p>' +
-        '<label>Status<select class="admin-status" aria-label="Status der Meldung">' +
-        '<option value="pending"' + (report.status === "pending" ? " selected" : "") + '>Wartet auf Prüfung</option>' +
-        '<option value="reviewed"' + (report.status === "reviewed" ? " selected" : "") + '>Geprüft</option>' +
-        '<option value="resolved"' + (report.status === "resolved" ? " selected" : "") + '>Erledigt</option>' +
-        '<option value="rejected"' + (report.status === "rejected" ? " selected" : "") + '>Abgelehnt</option>' +
-        '</select></label><button class="secondary-button admin-save" type="button">Status speichern</button>' +
+        (report.report_translations || []).filter(item => item.target_language === "en").map(item => '<section class="admin-translation"><strong>' + escapeHtml(window.ACCESS_PULSE_I18N.t("adminTranslationLabel")) + '</strong><p>' + escapeHtml(item.translated_text) + '</p><small>' + escapeHtml(window.ACCESS_PULSE_I18N.t("adminTranslationNotVerified")) + '</small></section>').join("") +
+        '<label>' + escapeHtml(window.ACCESS_PULSE_I18N.t("statusLabel")) + '<select class="admin-status" aria-label="' + escapeHtml(window.ACCESS_PULSE_I18N.t("statusLabel")) + '">' +
+        '<option value="pending"' + (report.status === "pending" ? " selected" : "") + '>' + escapeHtml(window.ACCESS_PULSE_I18N.t("statusPending")) + '</option>' +
+        '<option value="reviewed"' + (report.status === "reviewed" ? " selected" : "") + '>' + escapeHtml(window.ACCESS_PULSE_I18N.t("statusReviewed")) + '</option>' +
+        '<option value="resolved"' + (report.status === "resolved" ? " selected" : "") + '>' + escapeHtml(window.ACCESS_PULSE_I18N.t("statusResolved")) + '</option>' +
+        '<option value="rejected"' + (report.status === "rejected" ? " selected" : "") + '>' + escapeHtml(window.ACCESS_PULSE_I18N.t("statusRejected")) + '</option>' +
+        '</select></label><button class="secondary-button admin-save" type="button">' + escapeHtml(window.ACCESS_PULSE_I18N.t("saveStatus")) + '</button>' +
+        (report.translation_consent === true && !["de","en"].includes(report.source_language) && report.translation_status !== "translated" ?
+          '<button class="secondary-button admin-translate" type="button">' + escapeHtml(window.ACCESS_PULSE_I18N.t("adminTranslateReport")) + '</button>' : '') +
         (report.report_type === "Neue Information zur Zugänglichkeit" && report.status === "pending" ?
-          '<button class="secondary-button admin-promote" type="button">Als Ortsinfo übernehmen</button>' : '') +
+          '<button class="secondary-button admin-promote" type="button">' + escapeHtml(window.ACCESS_PULSE_I18N.t("reportPromoteButton")) + '</button>' : '') +
         '</article>';
     }).join("");
   }
-  $("#admin-reports-result").textContent = rows.length + " Meldung(en) geladen.";
+  $("#admin-reports-result").textContent = window.ACCESS_PULSE_I18N.t("reportsLoaded",{count:rows.length});
 }
 
 $("#admin-login-form").addEventListener("submit", async event => {
@@ -230,7 +294,7 @@ $("#admin-login-form").addEventListener("submit", async event => {
   const email = $("#admin-email").value.trim();
   const password = $("#admin-password").value;
   button.disabled = true;
-  setAdminMessage("Anmeldung wird geprüft …");
+  setAdminMessage(window.ACCESS_PULSE_I18N.t("adminChecking"));
   try {
     const response = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
       method:"POST",
@@ -238,20 +302,20 @@ $("#admin-login-form").addEventListener("submit", async event => {
       body:JSON.stringify({email,password})
     });
     const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(result.msg || result.message || result.error_description || "Anmeldung fehlgeschlagen.");
-    if (result.user?.app_metadata?.role !== "admin") throw new Error("Dieses Konto hat keine Admin-Berechtigung.");
+    if (!response.ok) throw new Error(result.msg || result.message || result.error_description || window.ACCESS_PULSE_I18N.t("loginFailed"));
+    if (result.user?.app_metadata?.role !== "admin") throw new Error(window.ACCESS_PULSE_I18N.t("noAdmin"));
     adminAccessToken = result.access_token;
     $("#admin-password").value = "";
     $("#admin-login-form").hidden = true;
     $("#admin-dashboard").hidden = false;
-    $("#admin-account-label").textContent = "Angemeldet als " + (result.user.email || "Administrator");
+    $("#admin-account-label").textContent = window.ACCESS_PULSE_I18N.t("loggedInAs",{email:result.user.email || "Administrator"});
     await adminLoadReports();
-    $("#admin-reports-result").textContent += " Du bist im geschützten Verwaltungsbereich.";
+    $("#admin-reports-result").textContent += " " + window.ACCESS_PULSE_I18N.t("adminWelcome");
   } catch (error) {
     adminAccessToken = "";
     $("#admin-dashboard").hidden = true;
     $("#admin-login-form").hidden = false;
-    setAdminMessage(error.message || "Anmeldung nicht möglich.", true);
+    setAdminMessage(error.message || window.ACCESS_PULSE_I18N.t("loginFailed"), true);
   } finally {
     button.disabled = false;
   }
@@ -259,7 +323,7 @@ $("#admin-login-form").addEventListener("submit", async event => {
 
 $("#admin-refresh").addEventListener("click", async () => {
   try { await adminLoadReports(); }
-  catch (error) { $("#admin-reports-result").textContent = "Meldungen konnten nicht geladen werden. Bitte erneut anmelden."; }
+  catch (error) { $("#admin-reports-result").textContent = window.ACCESS_PULSE_I18N.t("adminReportsLoadFailed"); }
 });
 
 $("#admin-logout").addEventListener("click", () => {
@@ -267,10 +331,33 @@ $("#admin-logout").addEventListener("click", () => {
   $("#admin-dashboard").hidden = true;
   $("#admin-login-form").hidden = false;
   $("#admin-login-form").reset();
-  setAdminMessage("Du wurdest abgemeldet.");
+  setAdminMessage(window.ACCESS_PULSE_I18N.t("loggedOut"));
 });
 
 $("#admin-reports").addEventListener("click", async event => {
+  const translateButton = event.target.closest(".admin-translate");
+  if (translateButton) {
+    const card = translateButton.closest("[data-report-id]");
+    translateButton.disabled = true;
+    translateButton.textContent = window.ACCESS_PULSE_I18N.t("translationInProgress");
+    try {
+      const response = await fetch(SUPABASE_URL + "/functions/v1/translate-report", {
+        method:"POST",
+        headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer " + adminAccessToken,"Content-Type":"application/json"},
+        body:JSON.stringify({reportId:card.dataset.reportId})
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "translation_failed");
+      $("#admin-reports-result").textContent = window.ACCESS_PULSE_I18N.t("translationSuccess");
+      await adminLoadReports();
+    } catch (error) {
+      $("#admin-reports-result").textContent = window.ACCESS_PULSE_I18N.t("translationFailure");
+      console.error("ACCESS PULSE: report translation failed:", error);
+      translateButton.disabled = false;
+      translateButton.textContent = window.ACCESS_PULSE_I18N.t("adminTranslateReport");
+    }
+    return;
+  }
   const promoteButton = event.target.closest(".admin-promote");
   if (promoteButton) {
     const card = promoteButton.closest("[data-report-id]");
@@ -279,13 +366,13 @@ $("#admin-reports").addEventListener("click", async event => {
     const message = card.querySelector(".admin-report-message").textContent.trim();
     const matchingPlace = places.find(place => place.name.trim().toLocaleLowerCase("de") === placeName.toLocaleLowerCase("de"));
     if (!matchingPlace) {
-      $("#admin-reports-result").textContent = "Der Ort ist keinem bestehenden Ortsprofil eindeutig zugeordnet. Es wurde nichts veröffentlicht.";
+      $("#admin-reports-result").textContent = window.ACCESS_PULSE_I18N.t("reportUnmatched");
       return;
     }
-    const approved = window.confirm("Diesen Hinweis nach deiner inhaltlichen Prüfung im öffentlichen Ortsprofil von " + matchingPlace.name + " anzeigen?\n\nDer Hinweis wird als Nutzerhinweis gekennzeichnet. Eine unabhängige Vor-Ort-Prüfung wird NICHT behauptet.");
+    const approved = window.confirm(window.ACCESS_PULSE_I18N.t("confirmPromote",{place:matchingPlace.name}));
     if (!approved) return;
     promoteButton.disabled = true;
-    promoteButton.textContent = "Wird übernommen …";
+    promoteButton.textContent = window.ACCESS_PULSE_I18N.t("reportPromoting");
     try {
       await supabaseRequest("accessibility_items", {
         method:"POST",
@@ -303,13 +390,13 @@ $("#admin-reports").addEventListener("click", async event => {
         headers:{Authorization:"Bearer " + adminAccessToken,"Prefer":"return=minimal"},
         body:JSON.stringify({status:"reviewed"})
       });
-      $("#admin-reports-result").textContent = "Hinweis wurde ins Ortsprofil übernommen und als geprüft markiert.";
+      $("#admin-reports-result").textContent = window.ACCESS_PULSE_I18N.t("reportPromoted");
       await adminLoadReports();
     } catch (error) {
-      $("#admin-reports-result").textContent = "Übernahme nicht vollständig möglich. Bitte Ortsprofil und Meldungsstatus prüfen, bevor du es erneut versuchst.";
+      $("#admin-reports-result").textContent = window.ACCESS_PULSE_I18N.t("reportPromoteFailed");
       console.error("ACCESS PULSE: report promotion failed:", error);
       promoteButton.disabled = false;
-      promoteButton.textContent = "Als Ortsinfo übernehmen";
+      promoteButton.textContent = window.ACCESS_PULSE_I18N.t("reportPromoteButton");
     }
     return;
   }
@@ -319,19 +406,19 @@ $("#admin-reports").addEventListener("click", async event => {
   const card = button.closest("[data-report-id]");
   const status = card.querySelector(".admin-status").value;
   button.disabled = true;
-  button.textContent = "Speichert …";
+  button.textContent = window.ACCESS_PULSE_I18N.t("saving");
   try {
     await supabaseRequest("reports?id=eq." + encodeURIComponent(card.dataset.reportId), {
       method:"PATCH",
       headers:{Authorization:"Bearer " + adminAccessToken,"Prefer":"return=minimal"},
       body:JSON.stringify({status})
     });
-    $("#admin-reports-result").textContent = "Status wurde gespeichert.";
+    $("#admin-reports-result").textContent = window.ACCESS_PULSE_I18N.t("statusSaved");
     await adminLoadReports();
   } catch (error) {
-    $("#admin-reports-result").textContent = "Status konnte nicht gespeichert werden. Bitte Anmeldung prüfen.";
+    $("#admin-reports-result").textContent = window.ACCESS_PULSE_I18N.t("statusSaveFailed");
     button.disabled = false;
-    button.textContent = "Status speichern";
+    button.textContent = window.ACCESS_PULSE_I18N.t("saveStatus");
   }
 });
 
@@ -353,7 +440,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http"))
 // Dialogfähige Sprachbedienung: Mikrofon nur nach bewusster Aktivierung.
 let speechRecognition=null, isListening=false, listeningPaused=false, lastSpokenText="", lastSearchResults=[];
 function setVoiceStatus(t){if(voiceStatus)voiceStatus.textContent=t;}
-function speechLocale(){const code=document.getElementById("language-select")?.value||"de";return ({de:"de-DE",en:"en-US",es:"es-ES",fr:"fr-FR",pt:"pt-PT",zh:"zh-CN",ar:"ar-SA",hi:"hi-IN",tr:"tr-TR",ja:"ja-JP",ru:"ru-RU"})[code]||"de-DE";}
+function speechLocale(){const code=window.ACCESS_PULSE_I18N?.getLanguage?.()||"de";return ({de:"de-DE",en:"en-US",fr:"fr-FR",nl:"nl-NL",pl:"pl-PL",cs:"cs-CZ",da:"da-DK",lb:"lb-LU",it:"it-IT"})[code]||"en-US";}
 function matchingSpeechVoice(locale=speechLocale()){
   if(!("speechSynthesis" in window))return null;
   const voices=window.speechSynthesis.getVoices();
@@ -365,35 +452,86 @@ function matchingSpeechVoice(locale=speechLocale()){
 }
 function speakText(t,keep=assistantActive){
   const msg=String(t||"").trim(); if(!msg)return; lastSpokenText=msg;
-  if(!("speechSynthesis" in window)){setVoiceStatus("Audioausgabe wird von diesem Browser nicht unterstützt.");return;}
-  window.speechSynthesis.cancel();
-  if(speechRecognition&&isListening){try{speechRecognition.abort();}catch(_){} isListening=false;}
   const locale=speechLocale();
-  const u=new SpeechSynthesisUtterance(msg);u.lang=locale;u.rate=.94;u.pitch=1;
-  const voice=matchingSpeechVoice(locale);
-  if(voice)u.voice=voice;
-  u.onstart=()=>setVoiceStatus(msg);
-  u.onend=()=>{if(keep&&assistantActive)listenForNextTurn();};
-  window.speechSynthesis.speak(u);
+  const speakInBrowser=()=>{
+    if(!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined"){
+      setVoiceStatus(window.ACCESS_PULSE_I18N.t("audioUnavailable"));
+      return;
+    }
+    try{
+      window.speechSynthesis.cancel();
+      if(speechRecognition&&isListening){try{speechRecognition.abort();}catch(_){} isListening=false;}
+      const u=new SpeechSynthesisUtterance(msg);u.lang=locale;u.rate=.96;u.pitch=1.0;
+      const voice=matchingSpeechVoice(locale);
+      if(voice)u.voice=voice;
+      u.onstart=()=>setVoiceStatus(window.ACCESS_PULSE_I18N.t("reading"));
+      u.onerror=e=>setVoiceStatus(window.ACCESS_PULSE_I18N.t("speechStartError",{error:e.error||"unknown error"}));
+      u.onend=()=>{setVoiceStatus(window.ACCESS_PULSE_I18N.t("readingFinished"));if(keep&&assistantActive)listenForNextTurn();};
+      window.speechSynthesis.speak(u);
+      setVoiceStatus(window.ACCESS_PULSE_I18N.t("speechStarting"));
+    }catch(error){setVoiceStatus(window.ACCESS_PULSE_I18N.t("speechStartError",{error:error.message||"device error"}));}
+  };
+  if(window.AccessPulseNativeSpeech){
+    setVoiceStatus(window.ACCESS_PULSE_I18N.t("nativeStarting"));
+    window.AccessPulseNativeSpeech.speak({text:msg,lang:locale,rate:.96,pitch:1.0})
+      .then(()=>{setVoiceStatus(window.ACCESS_PULSE_I18N.t("readingFinished"));if(keep&&assistantActive)listenForNextTurn();})
+      .catch(error=>{
+        setVoiceStatus(window.ACCESS_PULSE_I18N.t("nativeUnavailable"));
+        speakInBrowser();
+      });
+    return;
+  }
+  speakInBrowser();
 }
 
 function announceVoice(t,speak=true){setVoiceStatus(t);if(speak)speakText(t);}
 function stopVoice(){
   assistantActive=false;listeningPaused=false;if("speechSynthesis"in window)window.speechSynthesis.cancel();
+  if(window.AccessPulseNativeSpeech){window.AccessPulseNativeSpeech.stopSpeech();window.AccessPulseNativeSpeech.stopListening();}
   if(speechRecognition&&isListening){try{speechRecognition.abort();}catch(_){}}
-  isListening=false;voiceStartButton.textContent="Sprachassistent starten";
-  setVoiceStatus("Sprachassistent beendet. Die Mikrofonaufnahme ist gestoppt.");
+  isListening=false;voiceStartButton.textContent=window.ACCESS_PULSE_I18N.t("voiceStartButton");
+  setVoiceStatus(window.ACCESS_PULSE_I18N.t("voiceEnded"));
 }
-function pauseVoice(){if("speechSynthesis"in window&&window.speechSynthesis.speaking){window.speechSynthesis.pause();setVoiceStatus("Vorlesen pausiert. Sage Weiter oder nutze die Schaltfläche.");}else setVoiceStatus("Gerade wird nichts vorgelesen.");}
-function resumeVoice(){if("speechSynthesis"in window&&window.speechSynthesis.paused)window.speechSynthesis.resume();else if(lastSpokenText)speakText(lastSpokenText);else announceVoice("Es gibt noch keinen Text zum Fortsetzen.");}
+function pauseVoice(){
+  if(window.AccessPulseNativeSpeech){window.AccessPulseNativeSpeech.stopSpeech();setVoiceStatus(window.ACCESS_PULSE_I18N.t("readingPausedNative"));return;}
+  if("speechSynthesis"in window&&window.speechSynthesis.speaking){window.speechSynthesis.pause();setVoiceStatus(window.ACCESS_PULSE_I18N.t("readingPaused"));}else setVoiceStatus(window.ACCESS_PULSE_I18N.t("nothingReading"));
+}
+function resumeVoice(){if(window.AccessPulseNativeSpeech&&lastSpokenText)speakText(lastSpokenText);else if("speechSynthesis"in window&&window.speechSynthesis.paused)window.speechSynthesis.resume();else if(lastSpokenText)speakText(lastSpokenText);else announceVoice(window.ACCESS_PULSE_I18N.t("noTextResume"));}
 function currentProfile(){return $("#profil").hidden?null:places.find(p=>p.name===$("#profile-name").textContent)||null;}
 function norm(t){return String(t||"").toLocaleLowerCase("de-DE").replace(/[.,!?;:]/g," ").replace(/\s+/g," ").trim();}
 function itemText(x){return (Array.isArray(x)?x[0]:x.title)+". "+(Array.isArray(x)?x[1]:x.description)+". "+(Array.isArray(x)?"Angabe des Museums, nicht unabhängig vor Ort geprüft.":(x.sourceLabel||"Quellenstatus nicht angegeben")+".");}
+function readAloudText(element){
+ const clone=element.cloneNode(true);
+ clone.querySelectorAll("button,input,select,textarea,nav,footer,.read-section-button,[aria-hidden='true'],[hidden]").forEach(node=>node.remove());
+ return String(clone.innerText||clone.textContent||"").replace(/\s+/g," ").trim();
+}
+function readSection(element,label){
+ const text=readAloudText(element);
+ if(!text){setVoiceStatus(window.ACCESS_PULSE_I18N.t("noSectionText"));return;}
+ setVoiceStatus(window.ACCESS_PULSE_I18N.t("sectionReading"));
+ speakText((label?label+". ":"")+text,false);
+}
+function addReadAloudButton(element,label){
+ if(!element||element.querySelector(":scope > .read-section-button"))return;
+ const button=document.createElement("button");
+ button.type="button";button.className="read-section-button secondary-button";
+ button.textContent=window.ACCESS_PULSE_I18N.t("readSection");
+ button.setAttribute("aria-label",button.textContent+": "+label);
+ button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();readSection(element,label);});
+ element.insertBefore(button,element.firstChild);
+}
+function setupSectionReading(){
+ document.querySelectorAll(".hero,.principles-section,.search-section,.trust-section,.report-section").forEach((section,index)=>{
+  const heading=section.querySelector("h1,h2");
+  addReadAloudButton(section,heading?.innerText||window.ACCESS_PULSE_I18N.t("sectionLabel",{number:index+1}));
+ });
+ document.querySelectorAll(".principle-card").forEach(card=>addReadAloudButton(card,card.querySelector("h3")?.innerText||"Information"));
+}
 function readCurrentPage(){
- const p=currentProfile();
- if(p){speakText([p.name+". "+p.city+". Informationsqualität: "+p.quality+".",p.description,...p.items.map(itemText),"Die Angaben sind nicht automatisch unabhängig vor Ort bestätigt."].join(" "));return;}
- if(!$("#report-form-section").hidden){speakText("Du bist im Formular zum Melden eines Hinweises. Ich sende nichts automatisch ab. Zum Absenden musst du die Schaltfläche bewusst betätigen.");return;}
- speakText("ACCESS PULSE. Dein persönlicher Assistent für mehr Zugänglichkeit, Inklusion und Unterstützung im Alltag. Du kannst mir Fragen stellen, dir Dinge erklären lassen oder erzählen, wobei du Hilfe brauchst. Gemeinsam finden wir passende Informationen und nächste Schritte. Einige Funktionen werden noch weiterentwickelt.");
+ const visibleSections=[...document.querySelectorAll("#app > section")].filter(section=>!section.hidden);
+ const content=visibleSections.map(section=>readAloudText(section)).filter(Boolean).join(". ");
+ if(content){speakText(content,false);return;}
+ setVoiceStatus(window.ACCESS_PULSE_I18N.t("noPageText"));
 }
 function answerProfile(p,q){
  const aliases=[
@@ -419,72 +557,94 @@ function showVoiceSearch(q){
  showMain({focusSearch:false});search.value=q;$("#clear-search").hidden=!q;activeFilter="alle";
  document.querySelectorAll(".filter-chip").forEach(b=>b.classList.toggle("active",b.dataset.filter==="alle"));renderPlaces();
  lastSearchResults=places.filter(p=>(p.name+" "+p.city+" "+p.categoryLabel).toLocaleLowerCase("de").includes(q.toLocaleLowerCase("de")));
- announceVoice(lastSearchResults.length?"Ich habe "+lastSearchResults.length+" passende Orte gefunden: "+lastSearchResults.map((p,i)=>(i+1)+". "+p.name+" in "+p.city).join(". ")+". Sage: Öffne den ersten Ort.":"Ich habe keinen passenden Ort gefunden. Nenne einen anderen Suchbegriff.");
+ announceVoice(lastSearchResults.length?window.ACCESS_PULSE_I18N.t("voiceSearchFound",{count:lastSearchResults.length,places:lastSearchResults.map((p,i)=>(i+1)+". "+p.name+" in "+p.city).join(". ")}):window.ACCESS_PULSE_I18N.t("voiceSearchNone"));
 }
-function openVoiceResult(i){const p=lastSearchResults[i];if(!p){announceVoice("Diesen Treffer gibt es nicht. Suche zuerst nach einem Ort.");return;}showProfile(p.id);announceVoice("Ich öffne "+p.name+" in "+p.city+". Was möchtest du wissen?");}
+function openVoiceResult(i){const p=lastSearchResults[i];if(!p){announceVoice(window.ACCESS_PULSE_I18N.t("voiceNoResult"));return;}showProfile(p.id);announceVoice(window.ACCESS_PULSE_I18N.t("voiceOpening",{name:p.name,city:p.city}));}
 function runVoiceCommand(raw){
- const q=norm(raw);if(!q){announceVoice("Ich habe nichts verstanden. Bitte wiederhole deine Frage.");return;}
+ let q=norm(raw);const lang=window.ACCESS_PULSE_I18N.getLanguage();if(lang==="en"){q=q.replace(/\b(stop|stop assistant)\b/g,"stopp").replace(/\b(pause)\b/g,"pause").replace(/\b(resume|continue|keep going)\b/g,"weiter").replace(/\b(repeat|say that again)\b/g,"wiederhole").replace(/\b(help|what can I ask)\b/g,"hilfe").replace(/\b(go back|back|home)\b/g,"zurück").replace(/\b(read current page|read the page|read everything)\b/g,"lies die seite").replace(/\b(open the first place|open first result)\b/g,"öffne den ersten ort").replace(/\b(find|search for|search)\b/g,"suche").replace(/\b(report|send feedback)\b/g,"melde").replace(/\b(toilet)\b/g,"toilette").replace(/\b(wheelchair)\b/g,"rollstuhl").replace(/\b(parking)\b/g,"parkplatz").replace(/\b(verified|confirmed)\b/g,"bestätigt");}if(!q){announceVoice(window.ACCESS_PULSE_I18N.t("voiceNotUnderstood"));return;}
  if(/\b(stopp|stop|assistent beenden|sprachassistent beenden|abbrechen)\b/.test(q)){stopVoice();return;}
  if(/\b(pause|pausieren|halt an)\b/.test(q)){pauseVoice();return;}
  if(/\b(weiter|fortsetzen|weiterlesen)\b/.test(q)){resumeVoice();return;}
- if(/\b(wiederhole|noch einmal|nochmal|wiederholen)\b/.test(q)){speakText(lastSpokenText||"Es gibt noch nichts zu wiederholen.");return;}
- if(q.includes("hilfe")||q.includes("was kann ich fragen")){speakText("Du kannst fragen: Suche ein Museum in Friedrichshafen. Öffne den ersten Ort. Was steht zur Toilette? Wie komme ich mit Bus und Bahn hin? Welche Angaben sind bestätigt? Lies alles vor. Gehe zurück. Wiederhole das. Pausiere oder beende den Sprachassistenten.");return;}
- if(/\b(zurück|zurueck|zur startseite|zur ortssuche)\b/.test(q)){showMain({focusSearch:false});lastSearchResults=[];announceVoice("Du bist wieder bei der Übersicht. Wonach möchtest du suchen?");return;}
+ if(/\b(wiederhole|noch einmal|nochmal|wiederholen)\b/.test(q)){speakText(lastSpokenText||window.ACCESS_PULSE_I18N.t("voiceQuestionNoRepeat"));return;}
+ if(q.includes("hilfe")||q.includes("was kann ich fragen")){speakText(window.ACCESS_PULSE_I18N.t("voiceHelp"));return;}
+ if(/\b(zurück|zurueck|zur startseite|zur ortssuche)\b/.test(q)){showMain({focusSearch:false});lastSearchResults=[];announceVoice(window.ACCESS_PULSE_I18N.t("voiceBack"));return;}
  if(/\b(öffne|oeffne|zeige)\s+(den\s+)?(ersten|erster|eins|1)\s+(ort|treffer|eintrag)\b/.test(q)){openVoiceResult(0);return;}
  if(/\b(öffne|oeffne|zeige)\s+(den\s+)?(zweiten|zweiter|zwei|2)\s+(ort|treffer|eintrag)\b/.test(q)){openVoiceResult(1);return;}
  if(/\b(vorlesen|lies alles|lies die seite|lese alles)\b/.test(q)){readCurrentPage();return;}
  const p=currentProfile();if(p&&answerProfile(p,q))return;
  if(/\b(suche|such|finde|finden)\b/.test(q)){
-  let term=q.replace(/\b(suche|such|finde|finden|nach|mir|bitte|einen|eine|ein|in der nähe|in der naehe|in)\b/g," ").replace(/\s+/g," ").trim();
-  if(/\bmuse(en)?\b/.test(term)){showMain({focusSearch:false});search.value=term.replace(/\bmuse(en)?\b/g,"").trim();$("#clear-search").hidden=!search.value;activeFilter="museum";document.querySelectorAll(".filter-chip").forEach(b=>b.classList.toggle("active",b.dataset.filter==="museum"));renderPlaces();lastSearchResults=places.filter(x=>x.category==="museum"&&(!search.value||(x.name+" "+x.city).toLocaleLowerCase("de").includes(search.value.toLocaleLowerCase("de"))));announceVoice(lastSearchResults.length?"Ich habe "+lastSearchResults.length+" Museum gefunden: "+lastSearchResults.map((x,i)=>(i+1)+". "+x.name+" in "+x.city).join(". ")+". Sage: Öffne den ersten Ort.":"In den vorhandenen Daten finde ich dazu noch kein Museum.");return;}
+  let term=q.replace(/\b(suche|such|finde|finden|nach|mir|bitte|einen|eine|ein|a|the|for|in der nähe|in der naehe|in)\b/g," ").replace(/\s+/g," ").trim();
+  if(/\b(museum|museums|muse(en)?)\b/.test(term)){showMain({focusSearch:false});search.value=term.replace(/\b(museum|museums|muse(en)?)\b/g,"").trim();$("#clear-search").hidden=!search.value;activeFilter="museum";document.querySelectorAll(".filter-chip").forEach(b=>b.classList.toggle("active",b.dataset.filter==="museum"));renderPlaces();lastSearchResults=places.filter(x=>x.category==="museum"&&(!search.value||(x.name+" "+x.city).toLocaleLowerCase("de").includes(search.value.toLocaleLowerCase("de"))));announceVoice(lastSearchResults.length?window.ACCESS_PULSE_I18N.t("voiceMuseumFound",{count:lastSearchResults.length,places:lastSearchResults.map((x,i)=>(i+1)+". "+x.name+" in "+x.city).join(". ")}):window.ACCESS_PULSE_I18N.t("voiceNoMuseums"));return;}
   showVoiceSearch(term);return;
  }
- if(/\b(melde|melden|hinweis|meldung)\b/.test(q)){openReport(p?p.name:"");announceVoice("Das Meldeformular ist geöffnet. Ich sende nichts automatisch ab. Bitte prüfe alle Angaben und bestätige das Absenden selbst.");return;}
- if(/\b(zeppelin|museum öffnen|museum oeffnen)\b/.test(q)){const m=places.find(x=>x.id==="zeppelin-museum");if(m){showProfile(m.id);announceVoice("Ich öffne das Zeppelin Museum Friedrichshafen. Was möchtest du wissen?");}return;}
- const exact=places.find(x=>q.includes(norm(x.name)));if(exact){showProfile(exact.id);announceVoice("Ich öffne "+exact.name+". Was möchtest du darüber wissen?");return;}
- if(p)announceVoice("Ich kann deine Frage noch nicht sicher zuordnen. Frage zum Beispiel nach Toilette, Anreise, Parkplätzen, Rollstuhlzugang oder Angeboten für blinde und gehörlose Menschen.");
- else announceVoice("Ich habe dich noch nicht sicher verstanden. Sage zum Beispiel: Suche ein Museum in Friedrichshafen. Oder sage Hilfe.");
+ if(/\b(melde|melden|hinweis|meldung)\b/.test(q)){openReport(p?p.name:"");announceVoice(window.ACCESS_PULSE_I18N.t("reportOpenedVoice"));return;}
+ if(/\b(zeppelin|museum öffnen|museum oeffnen)\b/.test(q)){const m=places.find(x=>x.id==="zeppelin-museum");if(m){showProfile(m.id);announceVoice(window.ACCESS_PULSE_I18N.t("voiceOpening",{name:"Zeppelin Museum Friedrichshafen",city:"Friedrichshafen"}));}return;}
+ const exact=places.find(x=>q.includes(norm(x.name)));if(exact){showProfile(exact.id);announceVoice(window.ACCESS_PULSE_I18N.t("voiceOpening",{name:exact.name,city:exact.city}));return;}
+ if(p)announceVoice(window.ACCESS_PULSE_I18N.t("voiceNoMatch"));
+ else announceVoice(window.ACCESS_PULSE_I18N.t("voiceInitialNoMatch"));
 }
 function listenForNextTurn(){
  if(!assistantActive||listeningPaused||isListening||("speechSynthesis"in window&&window.speechSynthesis.speaking))return;
+ if(window.AccessPulseNativeSpeech){
+  isListening=true;setVoiceStatus(window.ACCESS_PULSE_I18N.t("voiceListening"));
+  window.AccessPulseNativeSpeech.listen(speechLocale()).then(text=>{
+   isListening=false;
+   if(!assistantActive)return;
+   if(text){setVoiceStatus(window.ACCESS_PULSE_I18N.t("voiceRecognized",{text}));runVoiceCommand(text);}
+   else setVoiceStatus(window.ACCESS_PULSE_I18N.t("voiceNoSpeechResult"));
+   if(assistantActive&&!listeningPaused)window.setTimeout(listenForNextTurn,800);
+  }).catch(error=>{
+   isListening=false;assistantActive=false;voiceStartButton.textContent=window.ACCESS_PULSE_I18N.t("voiceStartButton");
+   setVoiceStatus(window.ACCESS_PULSE_I18N.t("voicePrepareError",{error:error.message||window.ACCESS_PULSE_I18N.t("deviceSettings")}));
+  });
+  return;
+ }
  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!window.isSecureContext){assistantActive=false;voiceStartButton.textContent="Sprachassistent starten";setVoiceStatus("Mikrofonzugriff benötigt eine sichere HTTPS-Verbindung.");return;}
- if(!R){assistantActive=false;voiceStartButton.textContent="Sprachassistent starten";setVoiceStatus("Dieser Browser unterstützt keine Spracheingabe. Vorlesen bleibt verfügbar.");return;}
+ if(!window.isSecureContext){assistantActive=false;voiceStartButton.textContent=window.ACCESS_PULSE_I18N.t("voiceStartButton");setVoiceStatus(window.ACCESS_PULSE_I18N.t("micHttps"));return;}
+ if(!R){assistantActive=false;voiceStartButton.textContent=window.ACCESS_PULSE_I18N.t("voiceStartButton");setVoiceStatus(window.ACCESS_PULSE_I18N.t("noRecognition"));return;}
  try{
   speechRecognition=new R();speechRecognition.lang=speechLocale();speechRecognition.interimResults=false;speechRecognition.maxAlternatives=1;speechRecognition.continuous=false;
-  speechRecognition.onstart=()=>{isListening=true;setVoiceStatus("Mikrofon aktiv. Ich höre zu. Stelle deine Frage oder sage einen Befehl.");};
-  speechRecognition.onresult=e=>{const t=e.results[e.results.length-1][0].transcript;setVoiceStatus("Erkannt: "+t);runVoiceCommand(t);};
+  speechRecognition.onstart=()=>{isListening=true;setVoiceStatus(window.ACCESS_PULSE_I18N.t("micActive"));};
+  speechRecognition.onresult=e=>{const t=e.results[e.results.length-1][0].transcript;setVoiceStatus(window.ACCESS_PULSE_I18N.t("voiceRecognized",{text:t}));runVoiceCommand(t);};
   speechRecognition.onerror=e=>{
-   const m={"not-allowed":"Mikrofonzugriff nicht erlaubt. Prüfe die Website-Berechtigung in Chrome.","service-not-allowed":"Der Sprachdienst ist nicht verfügbar.","no-speech":"Ich habe nichts gehört. Ich starte einen neuen Hörversuch.","network":"Die Spracherkennung hat ein Netzwerkproblem. Prüfe die Verbindung und starte sie erneut.","audio-capture":"Es wurde kein verwendbares Mikrofon gefunden.","language-not-supported":"Die gewählte Sprache wird nicht unterstützt."};
-   setVoiceStatus(m[e.error]||("Spracheingabe fehlgeschlagen: "+e.error));
-   if(["not-allowed","service-not-allowed","audio-capture","language-not-supported","network"].includes(e.error)){assistantActive=false;voiceStartButton.textContent="Sprachassistent starten";}
+   const m={"not-allowed":window.ACCESS_PULSE_I18N.t("micDenied"),"service-not-allowed":window.ACCESS_PULSE_I18N.t("speechServiceUnavailable"),"no-speech":window.ACCESS_PULSE_I18N.t("noSpeech"),"network":window.ACCESS_PULSE_I18N.t("networkProblem"),"audio-capture":window.ACCESS_PULSE_I18N.t("noMicrophone"),"language-not-supported":window.ACCESS_PULSE_I18N.t("unsupportedLanguage")};
+   setVoiceStatus(m[e.error]||window.ACCESS_PULSE_I18N.t("recognitionFailed",{error:e.error}));
+   if(["not-allowed","service-not-allowed","audio-capture","language-not-supported","network"].includes(e.error)){assistantActive=false;voiceStartButton.textContent=window.ACCESS_PULSE_I18N.t("voiceStartButton");}
   };
   speechRecognition.onend=()=>{isListening=false;if(assistantActive&&!listeningPaused&&!(window.speechSynthesis&&window.speechSynthesis.speaking))window.setTimeout(listenForNextTurn,700);};
-  setVoiceStatus("Mikrofon wird aktiviert …");
+  setVoiceStatus(window.ACCESS_PULSE_I18N.t("micStarting"));
   speechRecognition.start();
- }catch(error){isListening=false;setVoiceStatus("Sprachsteuerung konnte nicht gestartet werden ("+(error.name||"Fehler")+"). Prüfe HTTPS und die Mikrofonberechtigung.");}
+ }catch(error){isListening=false;setVoiceStatus(window.ACCESS_PULSE_I18N.t("voiceStartError",{error:error.name||"error"}));}
 }
 async function startVoice(){
  if(assistantActive){
-  if(!listeningPaused){listeningPaused=true;voiceStartButton.textContent="Zuhören fortsetzen";if(isListening&&speechRecognition){try{speechRecognition.stop();}catch(_){}}setVoiceStatus("Zuhören pausiert. Die Sprachausgabe kann weiter genutzt werden.");}
-  else{listeningPaused=false;voiceStartButton.textContent="Zuhören pausieren";listenForNextTurn();}
+  if(!listeningPaused){listeningPaused=true;voiceStartButton.textContent=window.ACCESS_PULSE_I18N.t("voiceContinueButton");if(isListening&&speechRecognition){try{speechRecognition.stop();}catch(_){}}setVoiceStatus(window.ACCESS_PULSE_I18N.t("voicePaused"));}
+  else{listeningPaused=false;voiceStartButton.textContent=window.ACCESS_PULSE_I18N.t("voicePauseButton");listenForNextTurn();}
   return;
  }
- if(!window.isSecureContext){setVoiceStatus("Mikrofonzugriff benötigt HTTPS. Öffne ACCESS PULSE über die sichere https://-Adresse.");return;}
+ if(window.AccessPulseNativeSpeech){
+  assistantActive=true;listeningPaused=false;voiceStartButton.textContent=window.ACCESS_PULSE_I18N.t("voicePauseButton");
+  setVoiceStatus(window.ACCESS_PULSE_I18N.t("nativeVoicePreparing"));
+  try{await window.AccessPulseNativeSpeech.prepare();listenForNextTurn();}
+  catch(error){assistantActive=false;voiceStartButton.textContent=window.ACCESS_PULSE_I18N.t("voiceStartButton");setVoiceStatus(window.ACCESS_PULSE_I18N.t("voicePrepareError",{error:error.message||window.ACCESS_PULSE_I18N.t("deviceSettings")}));}
+  return;
+ }
+ if(!window.isSecureContext){setVoiceStatus(window.ACCESS_PULSE_I18N.t("micHttps"));return;}
  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!Recognition){setVoiceStatus("Dieser Browser stellt keine kompatible Spracheingabe bereit. Vorlesen kann weiterhin funktionieren. Bitte prüfe, ob eine aktuelle Browser-Version die Sprachsteuerung unterstützt.");return;}
+ if(!Recognition){setVoiceStatus(window.ACCESS_PULSE_I18N.t("noRecognition"));return;}
  // SpeechRecognition muss möglichst direkt aus der Nutzeraktion starten.
  // Chrome fordert die Mikrofonfreigabe selbst an; ein vorgeschaltetes
  // getUserMedia-await kann die Browser-Aktivierung verlieren.
  assistantActive=true;listeningPaused=false;
- voiceStartButton.textContent="Zuhören pausieren";
- setVoiceStatus("Ich starte die Spracherkennung. Bitte erlaube Chrome den Mikrofonzugriff, falls gefragt.");
+ voiceStartButton.textContent=window.ACCESS_PULSE_I18N.t("voicePauseButton");
+ setVoiceStatus(window.ACCESS_PULSE_I18N.t("voiceStartPrompt"));
  listenForNextTurn();
 }
 // Explizit für den Startbutton in index.html bereitstellen.
 window.startVoice = startVoice;
 
 // Start wird über den direkten Inline-Einstieg in index.html ausgelöst.
+setupSectionReading();
 $("#read-page").addEventListener("click",readCurrentPage);
 $("#voice-pause").addEventListener("click",pauseVoice);
 $("#voice-resume").addEventListener("click",resumeVoice);
@@ -502,7 +662,7 @@ window.addEventListener("pagehide",()=>{assistantActive=false;if(speechRecogniti
    const panel=document.querySelector(".voice-panel");
    if(panel) panel.classList.toggle("voice-ready",value);
    if(value && typeof setVoiceStatus==="function")
-    setVoiceStatus("Deine Startpräferenz ist gespeichert. Beim Öffnen springt ACCESS PULSE zum Sprachassistenten. Das Mikrofon bleibt aus, bis du es aktivierst.");
+    setVoiceStatus(window.ACCESS_PULSE_I18N.t("voiceFirstSaved"));
   }
   if(id==="read-aloud"){
    const readButton=document.getElementById("read-page");
@@ -518,10 +678,33 @@ window.addEventListener("pagehide",()=>{assistantActive=false;if(speechRecogniti
     const next=controls[id].checked;
     try{localStorage.setItem("access-pulse-pref-"+id,String(next));}catch(_){}
     apply(id,next);
-    if(status) status.textContent="Einstellung gespeichert – nur auf diesem Gerät.";
+    if(status) status.textContent=window.ACCESS_PULSE_I18N.t("preferenceSaved");
    });
   }
  });
+})();
+
+/* Persönliche Anforderungen für den Ortsabgleich: lokale Speicherung, jederzeit änderbar. */
+(function setupPersonalNeeds(){
+  const ids = ["stepFree","wheelchairToilet","tactileInfo","signLanguage","quietSpace"];
+  const status = document.getElementById("needs-profile-status");
+  ids.forEach(id => {
+    const control = document.getElementById("need-" + id);
+    if (!control) return;
+    try { control.checked = localStorage.getItem("access-pulse-need-" + id) === "true"; } catch (_) {}
+    control.addEventListener("change", () => {
+      try { localStorage.setItem("access-pulse-need-" + id, String(control.checked)); } catch (_) {}
+      if (status) status.textContent = document.documentElement.lang === "de"
+        ? "Gespeichert – nur auf diesem Gerät. Du kannst deine Auswahl jederzeit ändern."
+        : "Saved on this device only. You can change your choices at any time.";
+      renderPlaces();
+      const profileName = document.getElementById("profile-name");
+      if (profileName && !document.getElementById("profil").hidden) {
+        const current = places.find(place => place.name === profileName.textContent);
+        if (current) renderProfileMatch(current);
+      }
+    });
+  });
 })();
 
 /* Startpunkte für Android-PWA-App-Verknüpfungen.
@@ -545,7 +728,7 @@ window.addEventListener("pagehide",()=>{assistantActive=false;if(speechRecogniti
    const button=document.getElementById("voice-start");
    if(button){button.scrollIntoView({behavior:"smooth",block:"center"});button.focus({preventScroll:true});}
    const status=document.getElementById("voice-status");
-   if(status) status.textContent="Sprachbedienung bereit. Tippe auf „Mit mir sprechen“, um das Mikrofon zu aktivieren. Es wird nicht automatisch eingeschaltet.";
+   if(status) status.textContent=window.ACCESS_PULSE_I18N.t("voiceReady");
    return;
   }
   if(!mode&&readAloud){
@@ -554,7 +737,19 @@ window.addEventListener("pagehide",()=>{assistantActive=false;if(speechRecogniti
    if(panel) panel.scrollIntoView({behavior:"smooth",block:"center"});
    if(readButton) readButton.focus({preventScroll:true});
    const status=document.getElementById("voice-status");
-   if(status) status.textContent="Vorlesen ist deine bevorzugte Einstellung. Tippe auf „Aktuelle Seite vorlesen“, wenn ich beginnen soll.";
+   if(status) status.textContent=window.ACCESS_PULSE_I18N.t("readAloudPreferred");
   }
  },{once:true});
 })();
+
+// Re-render interface labels after a language change; original place data stays untouched.
+document.addEventListener("accesspulse:languagechange", () => {
+  document.querySelectorAll(".read-section-button").forEach(button => {
+    button.textContent = window.ACCESS_PULSE_I18N.t("readSection");
+    const label = button.getAttribute("aria-label") || "";
+    if (label.includes(":")) button.setAttribute("aria-label", window.ACCESS_PULSE_I18N.t("readSection") + label.slice(label.indexOf(":")));
+  });
+  if (typeof renderPlaces === "function") renderPlaces();
+  const profile = currentProfile();
+  if (profile) showProfile(profile.id);
+});
