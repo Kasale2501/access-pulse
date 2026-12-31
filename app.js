@@ -182,6 +182,8 @@ const trustProfileLink = $("#trust-profile-link");
 if (trustProfileLink) trustProfileLink.addEventListener("click", e => { e.preventDefault(); showProfile("zeppelin-museum"); });
 function openReport(place = "") {
   showMain({scroll:false}); $("#report-form-section").hidden = false; $("#report-place").value = place;
+  $("#report-source-language").value = window.ACCESS_PULSE_I18N.getLanguage();
+  $("#report-translation-consent").checked = false;
   $("#report-result").hidden = true;
   $("#report-form-section").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
   $("#report-place").focus({preventScroll:true});
@@ -206,7 +208,13 @@ $("#report-form").addEventListener("submit", async e => {
   try {
     await supabaseRequest("reports", {
       method:"POST", headers:{"Prefer":"return=minimal"},
-      body:JSON.stringify({place_name:data.place.trim(), report_type:data.type, message:data.message.trim()})
+      body:JSON.stringify({
+        place_name:data.place.trim(), report_type:data.type, message:data.message.trim(),
+        source_language:data.source_language,
+        translation_consent:data.translation_consent === "on" && !["de","en"].includes(data.source_language),
+        translation_consent_at:data.translation_consent === "on" && !["de","en"].includes(data.source_language) ? new Date().toISOString() : null,
+        translation_status:data.translation_consent === "on" && !["de","en"].includes(data.source_language) ? "pending" : (["de","en"].includes(data.source_language) ? "not_required" : "not_requested")
+      })
     });
     $("#report-result").hidden = false;
     $("#report-result").textContent = window.ACCESS_PULSE_I18N.t("reportSuccess");
@@ -251,7 +259,7 @@ async function adminLoadReports() {
   const target = $("#admin-reports");
   $("#admin-reports-result").textContent = window.ACCESS_PULSE_I18N.t("loadingReports");
   const rows = await supabaseRequest(
-    "reports?select=id,place_name,report_type,message,status,created_at&order=created_at.desc",
+    "reports?select=id,place_name,report_type,message,status,created_at,source_language,translation_consent,translation_status,report_translations(target_language,translated_text,provider,created_at)&order=created_at.desc",
     {headers:{Authorization:"Bearer " + adminAccessToken}}
   );
   if (!rows.length) {
@@ -263,12 +271,15 @@ async function adminLoadReports() {
         '<div class="admin-report-head"><strong>' + escapeHtml(report.place_name) + '</strong><span>' + escapeHtml(created) + '</span></div>' +
         '<p class="admin-report-type">' + escapeHtml(report.report_type) + '</p>' +
         '<p class="admin-report-message">' + escapeHtml(report.message) + '</p>' +
+        (report.report_translations || []).filter(item => item.target_language === "en").map(item => '<section class="admin-translation"><strong>' + escapeHtml(window.ACCESS_PULSE_I18N.t("adminTranslationLabel")) + '</strong><p>' + escapeHtml(item.translated_text) + '</p><small>' + escapeHtml(window.ACCESS_PULSE_I18N.t("adminTranslationNotVerified")) + '</small></section>').join("") +
         '<label>' + escapeHtml(window.ACCESS_PULSE_I18N.t("statusLabel")) + '<select class="admin-status" aria-label="' + escapeHtml(window.ACCESS_PULSE_I18N.t("statusLabel")) + '">' +
         '<option value="pending"' + (report.status === "pending" ? " selected" : "") + '>' + escapeHtml(window.ACCESS_PULSE_I18N.t("statusPending")) + '</option>' +
         '<option value="reviewed"' + (report.status === "reviewed" ? " selected" : "") + '>' + escapeHtml(window.ACCESS_PULSE_I18N.t("statusReviewed")) + '</option>' +
         '<option value="resolved"' + (report.status === "resolved" ? " selected" : "") + '>' + escapeHtml(window.ACCESS_PULSE_I18N.t("statusResolved")) + '</option>' +
         '<option value="rejected"' + (report.status === "rejected" ? " selected" : "") + '>' + escapeHtml(window.ACCESS_PULSE_I18N.t("statusRejected")) + '</option>' +
         '</select></label><button class="secondary-button admin-save" type="button">' + escapeHtml(window.ACCESS_PULSE_I18N.t("saveStatus")) + '</button>' +
+        (report.translation_consent === true && !["de","en"].includes(report.source_language) && report.translation_status !== "translated" ?
+          '<button class="secondary-button admin-translate" type="button">' + escapeHtml(window.ACCESS_PULSE_I18N.t("adminTranslateReport")) + '</button>' : '') +
         (report.report_type === "Neue Information zur Zugänglichkeit" && report.status === "pending" ?
           '<button class="secondary-button admin-promote" type="button">' + escapeHtml(window.ACCESS_PULSE_I18N.t("reportPromoteButton")) + '</button>' : '') +
         '</article>';
@@ -324,6 +335,29 @@ $("#admin-logout").addEventListener("click", () => {
 });
 
 $("#admin-reports").addEventListener("click", async event => {
+  const translateButton = event.target.closest(".admin-translate");
+  if (translateButton) {
+    const card = translateButton.closest("[data-report-id]");
+    translateButton.disabled = true;
+    translateButton.textContent = window.ACCESS_PULSE_I18N.t("translationInProgress");
+    try {
+      const response = await fetch(SUPABASE_URL + "/functions/v1/translate-report", {
+        method:"POST",
+        headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer " + adminAccessToken,"Content-Type":"application/json"},
+        body:JSON.stringify({reportId:card.dataset.reportId})
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "translation_failed");
+      $("#admin-reports-result").textContent = window.ACCESS_PULSE_I18N.t("translationSuccess");
+      await adminLoadReports();
+    } catch (error) {
+      $("#admin-reports-result").textContent = window.ACCESS_PULSE_I18N.t("translationFailure");
+      console.error("ACCESS PULSE: report translation failed:", error);
+      translateButton.disabled = false;
+      translateButton.textContent = window.ACCESS_PULSE_I18N.t("adminTranslateReport");
+    }
+    return;
+  }
   const promoteButton = event.target.closest(".admin-promote");
   if (promoteButton) {
     const card = promoteButton.closest("[data-report-id]");
