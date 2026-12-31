@@ -172,3 +172,27 @@ assert.equal(languagePicker.value,"en", "Language picker must reflect the select
 assert.ok(app.includes('fr:"fr-FR",nl:"nl-NL",pl:"pl-PL",cs:"cs-CZ",da:"da-DK",lb:"lb-LU",it:"it-IT"'), "Speech locale must include all agreed languages");
 assert.ok(app.includes('p.description') && app.includes('p.sourceUrl'), "Original place descriptions and source URLs must remain available without UI translation");
 console.log("ACCESS PULSE language checks passed: nine languages, German/English key coverage, local preference and speech locale.");
+
+
+// Report translation must be opt-in, admin-triggered and separate from the original report.
+const translationMigration = read("../supabase/migrations/20261231100000_report_translation_workflow.sql");
+const translationFunction = read("../supabase/functions/translate-report/index.ts");
+assert.ok(html.includes('name="translation_consent"'), "Report translation requires an explicit opt-in checkbox");
+assert.ok(html.includes('name="source_language"'), "Report source language must be declared, not guessed");
+assert.ok(app.includes('translation_consent:data.translation_consent === "on"'), "Only an explicit checkbox may enable translation consent");
+assert.ok(app.includes('functions/v1/translate-report'), "Translation must be an explicit admin action");
+assert.ok(app.includes('report_translations(target_language,translated_text,provider,created_at)'), "Admin must display separately stored translations");
+assert.ok(app.includes('description:message'), "Promotion must continue to use the original report message");
+assert.ok(translationMigration.includes("original reports.message remains unchanged"), "Migration must document original-text preservation");
+assert.ok(translationMigration.includes("translation_consent boolean not null default false"), "Consent must default to false");
+assert.ok(translationMigration.includes("verification status"), "Translation must not alter verification status");
+assert.ok(translationFunction.includes('report.translation_consent !== true'), "Edge function must independently enforce explicit consent");
+assert.ok(translationFunction.includes('user?.app_metadata?.role !== "admin"'), "Only authenticated admins may request translation");
+assert.ok(translationFunction.includes('endpoint.protocol !== "https:"'), "Translation provider must use HTTPS");
+assert.ok(translationFunction.includes('Deno.env.get("TRANSLATION_API_URL")'), "Provider endpoint must be configured server-side");
+assert.ok(!translationFunction.includes("SERVICE_ROLE_KEY"), "Translation function must not use a service-role key");
+assert.ok(translationFunction.includes('verificationStatusChanged: false'), "Translation response must explicitly preserve verification status");
+for (const key of ["reportSourceLanguage","reportConsent","reportConsentHelp","adminTranslateReport","adminTranslationLabel","adminTranslationNotVerified","translationInProgress","translationSuccess","translationFailure"]) {
+  assert.ok(i18n.includes(key + ":"), "Missing translation workflow UI key: " + key);
+}
+console.log("ACCESS PULSE translation checks passed: opt-in, admin gate, separate original/translation and unchanged verification.");
