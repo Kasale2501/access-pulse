@@ -183,7 +183,7 @@ assert.ok(app.includes('translation_consent:data.translation_consent === "on"'),
 assert.ok(app.includes('functions/v1/translate-report'), "Translation must be an explicit admin action");
 assert.ok(app.includes('report_translations(target_language,translated_text,provider,created_at)'), "Admin must display separately stored translations");
 assert.ok(app.includes('description:message'), "Promotion must continue to use the original report message");
-assert.ok(translationMigration.includes("original reports.message remains unchanged"), "Migration must document original-text preservation");
+assert.ok(translationMigration.toLowerCase().includes("original reports.message remains unchanged"), "Migration must document original-text preservation");
 assert.ok(translationMigration.includes("translation_consent boolean not null default false"), "Consent must default to false");
 assert.ok(translationMigration.includes("verification status"), "Translation must not alter verification status");
 assert.ok(translationFunction.includes('report.translation_consent !== true'), "Edge function must independently enforce explicit consent");
