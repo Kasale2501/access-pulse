@@ -163,6 +163,12 @@
           </select>
         </label>
         <label><span data-i18n="reportDescription">Beschreibung</span><textarea name="message" rows="4" required placeholder="Beschreibe möglichst konkret, was du beobachtet hast." data-i18n-placeholder="reportDescriptionPlaceholder"></textarea></label>
+        <label><span data-i18n="reportSourceLanguage">Sprache des Hinweises</span>
+          <select name="source_language" id="report-source-language" required>
+            <option value="de">Deutsch</option><option value="en">English</option><option value="fr">Français</option><option value="nl">Nederlands</option><option value="pl">Polski</option><option value="cs">Čeština</option><option value="da">Dansk</option><option value="lb">Lëtzebuergesch</option><option value="it">Italiano</option>
+          </select>
+        </label>
+        <label class="translation-consent"><input type="checkbox" name="translation_consent" id="report-translation-consent"><span><strong data-i18n="reportConsent">I agree to an English translation of this report.</strong><small data-i18n="reportConsentHelp">Only this report text will be sent to the configured external translation service. This is optional. The original remains unchanged.</small></span></label>
         <button class="primary-button full" type="submit"><span data-i18n="reportSubmit">Hinweis senden</span> <span aria-hidden="true">→</span></button>
         <p class="form-help" data-i18n="reportHelp">Dein Hinweis wird an ACCESS PULSE übermittelt und zunächst zur Prüfung gespeichert. Bitte gib keine sensiblen persönlichen Daten ein.</p>
       </form>
