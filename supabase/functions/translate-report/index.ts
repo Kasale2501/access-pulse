@@ -61,7 +61,7 @@ Deno.serve(async (request: Request) => {
     const source = String(report.source_language || "").toLowerCase();
     if (!allowedSourceLanguages.has(source)) return json({ error: "translation_not_required_or_unsupported" }, 400);
     const original = String(report.message || "").trim();
-    if (original.length < 2 || original.length > 8000) return json({ error: "invalid_text_length" }, 400);
+    if (original.length < 2 || original.length > 3000) return json({ error: "invalid_text_length" }, 400);
 
     const providerResponse = await fetch(endpoint.toString(), {
       method: "POST",
@@ -89,7 +89,7 @@ Deno.serve(async (request: Request) => {
           target_language: "en",
           translated_text: translatedText,
           translation_method: "machine",
-          provider: "LibreTranslate-compatible endpoint",
+          provider: endpoint.hostname,
           created_by: user.id,
         }),
       },
