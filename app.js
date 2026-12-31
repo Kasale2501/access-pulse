@@ -353,7 +353,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http"))
 // Dialogfähige Sprachbedienung: Mikrofon nur nach bewusster Aktivierung.
 let speechRecognition=null, isListening=false, listeningPaused=false, lastSpokenText="", lastSearchResults=[];
 function setVoiceStatus(t){if(voiceStatus)voiceStatus.textContent=t;}
-function speechLocale(){const code=document.getElementById("language-select")?.value||"de";return ({de:"de-DE",en:"en-US",es:"es-ES",fr:"fr-FR",pt:"pt-PT",zh:"zh-CN",ar:"ar-SA",hi:"hi-IN",tr:"tr-TR",ja:"ja-JP",ru:"ru-RU"})[code]||"de-DE";}
+function speechLocale(){const code=document.getElementById("language-select")?.value||"de";return ({de:"de-DE",en:"en-US",fr:"fr-FR",nl:"nl-NL",pl:"pl-PL",cs:"cs-CZ",da:"da-DK",lb:"lb-LU",it:"it-IT"})[code]||"de-DE";}
 function matchingSpeechVoice(locale=speechLocale()){
   if(!("speechSynthesis" in window))return null;
   const voices=window.speechSynthesis.getVoices();
