@@ -234,3 +234,15 @@ html[dir="rtl"] .hero-brand-lockup{direction:rtl}
 /* Language coverage indicator: keeps partial translation status visible. */
 .language-picker-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:0}.language-coverage-status{max-width:225px;margin:0;font-size:.62rem;line-height:1.2;color:#536477;text-align:right;}
 .language-coverage-status[data-coverage="partial"]{color:#805b20;}@media(max-width:420px){.language-coverage-status{max-width:160px;font-size:.55rem}.language-control{font-size:9px}}
+
+
+/* Freiwillige, gut lesbare Übersetzungseinwilligung und getrennte Admin-Anzeige */
+.report-form-section .translation-consent{display:flex;align-items:flex-start;gap:10px;font-weight:400;line-height:1.5}
+.report-form-section .translation-consent input[type="checkbox"]{width:20px;min-width:20px;height:20px;margin:1px 0 0;padding:0;accent-color:var(--green)}
+.report-form-section .translation-consent span{display:grid;gap:5px}
+.report-form-section .translation-consent strong{font-size:11px}
+.report-form-section .translation-consent small{font-size:10px;line-height:1.55;color:var(--muted);font-weight:400}
+.admin-translation{margin:12px 0;padding:12px;border-left:3px solid #a6c94b;background:#f1f5ee;border-radius:0 9px 9px 0}
+.admin-translation strong{font-size:11px}
+.admin-translation p{font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.admin-translation small{font-size:10px;color:var(--muted);line-height:1.5}
